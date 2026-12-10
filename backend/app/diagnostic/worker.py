@@ -64,32 +64,38 @@ async def process_diagnostic(
         attempt = await db.get(Diagnostic, (user_id, version), populate_existing=True)
         if attempt is None or attempt.check_id != check_id or attempt.status != "checking":
             return False
-        attempt.scores = scores
-        attempt.status = "completed"
-        attempt.check_id = None
-        attempt.check_deadline = None
-        attempt.check_unavailable = False
-        await db.flush()
-        for track_id, score in scores.items():
-            optional_step_ids = await db.scalars(
-                select(Step.id).where(
-                    Step.track_id == track_id,
-                    Step.optional_rank <= max(0, score - 1),
-                )
-            )
-            for step_id in optional_step_ids:
-                await db.execute(
-                    insert(DiagnosticCredit)
-                    .values(
-                        user_id=user_id,
-                        step_id=step_id,
-                        diagnostic_version=attempt.version,
-                        credited_at=utcnow(),
-                    )
-                    .on_conflict_do_nothing(index_elements=[DiagnosticCredit.user_id, DiagnosticCredit.step_id])
-                )
+        await _save_diagnostic_result(db, attempt, user_id, scores)
         await finish_if_ready(db, user_id, AUDIENCES_BY_VERSION[version])
     return True
+
+
+async def _save_diagnostic_result(
+    db: AsyncSession, attempt: Diagnostic, user_id: UUID, scores: dict[str, int]
+) -> None:
+    attempt.scores = scores
+    attempt.status = "completed"
+    attempt.check_id = None
+    attempt.check_deadline = None
+    attempt.check_unavailable = False
+    await db.flush()
+    for track_id, score in scores.items():
+        optional_step_ids = await db.scalars(
+            select(Step.id).where(
+                Step.track_id == track_id,
+                Step.optional_rank <= max(0, score - 1),
+            )
+        )
+        for step_id in optional_step_ids:
+            await db.execute(
+                insert(DiagnosticCredit)
+                .values(
+                    user_id=user_id,
+                    step_id=step_id,
+                    diagnostic_version=attempt.version,
+                    credited_at=utcnow(),
+                )
+                .on_conflict_do_nothing(index_elements=[DiagnosticCredit.user_id, DiagnosticCredit.step_id])
+            )
 
 
 async def release_check(

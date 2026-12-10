@@ -361,6 +361,27 @@ async def replace_draft(
     return draft
 
 
+async def _next_submission_number(db: AsyncSession, task_id: UUID) -> int:
+    last_number = await db.scalar(
+        select(func.max(TaskSubmission.number)).where(TaskSubmission.task_id == task_id)
+    )
+    return int(last_number or 0) + 1
+
+
+def _clear_submitted_draft(
+    db: AsyncSession, task_id: UUID, draft: TaskDraft | None, saved_at_ms: int | None
+) -> None:
+    if draft is None:
+        draft = TaskDraft(task_id=task_id, text="", updated_at=datetime.now(timezone.utc))
+        db.add(draft)
+    draft.text = ""
+    draft.attachment_id = None
+    draft.updated_at = datetime.now(timezone.utc)
+    clock = saved_at_ms or time_ns() // 1_000_000
+    draft.saved_at_ms = max(draft.saved_at_ms or 0, clock)
+    draft.file_saved_at_ms = max(draft.file_saved_at_ms or 0, clock)
+
+
 async def submit_task(
     db: AsyncSession,
     task: AccompanimentTask,
@@ -400,17 +421,7 @@ async def submit_task(
         inherited_id = None
     elif file_action != "keep" or upload is not None:
         raise api_error(422, "INVALID_FILE_ACTION", "Недопустимое действие с файлом")
-    number = (
-        int(
-            await db.scalar(
-                select(func.max(TaskSubmission.number)).where(
-                    TaskSubmission.task_id == task.id,
-                )
-            )
-            or 0
-        )
-        + 1
-    )
+    number = await _next_submission_number(db, task.id)
     submission = TaskSubmission(
         task_id=task.id,
         number=number,
@@ -424,15 +435,7 @@ async def submit_task(
     await db.flush()
     task.current_submission_id = submission.id
     task.status = "submitted"
-    if draft is None:
-        draft = TaskDraft(task_id=task.id, text="", updated_at=datetime.now(timezone.utc))
-        db.add(draft)
-    draft.text = ""
-    draft.attachment_id = None
-    draft.updated_at = datetime.now(timezone.utc)
-    clock = saved_at_ms or time_ns() // 1_000_000
-    draft.saved_at_ms = max(draft.saved_at_ms or 0, clock)
-    draft.file_saved_at_ms = max(draft.file_saved_at_ms or 0, clock)
+    _clear_submitted_draft(db, task.id, draft, saved_at_ms)
     await db.flush()
     return submission
 

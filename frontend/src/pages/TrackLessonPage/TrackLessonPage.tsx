@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react"
 import { ResourceError } from "../../components/AsyncState/AsyncState"
 import AiActivity from "../../components/AsyncState/AiActivity"
-import CustomSelect from "../../components/CustomSelect/CustomSelect"
 import { createRequestId, errorMessage } from "../../api/client"
 import { useApp } from "../../contexts/AppContext"
 import { useToast } from "../../contexts/ToastContext"
@@ -29,6 +28,7 @@ import CheckIcon from "../../assets/icons/check.svg?react"
 import AlertCircleIcon from "../../assets/icons/alert-circle.svg?react"
 import LightbulbIcon from "../../assets/icons/lightbulb.svg?react"
 import LockIcon from "../../assets/icons/lock.svg?react"
+import LessonAnswerFields from "./LessonAnswerFields"
 import LessonMaterial from "./LessonMaterial"
 import buttonStyles from "../../styles/ButtonContent.module.css"
 import styles from "./TrackLessonPage.module.css"
@@ -362,54 +362,12 @@ function LessonCard({ step, advance, onReplay }: {
       {!material && (
         <div className={styles.practiceContent}>
           {step.prompt && <div className={styles.practicePrompt}>{step.prompt}</div>}
-          {written && (
-            <textarea
-              className={styles.textarea}
-              aria-label="Ваш ответ"
-              value={typeof answer === "string" ? answer : ""}
-              readOnly={!editable || busy}
-              onChange={(event) => saveDraft(event.target.value)}
-            />
-          )}
-          {step.type === "choice" && (
-            <div className={styles.optionsList} role="group" aria-label="Варианты ответа">
-              {step.options?.choices?.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={styles.optionBtn}
-                  disabled={!editable || busy}
-                  aria-pressed={answer === option.id}
-                  onClick={() => saveDraft(option.id)}
-                >
-                  <span className={styles.choiceMark} aria-hidden="true" />
-                  {option.text}
-                </button>
-              ))}
-            </div>
-          )}
-          {step.type === "matching" && step.options?.left && step.options.right && (
-            <div className={styles.optionsList}>
-              {step.options.left.map((item) => (
-                <CustomSelect
-                  key={item.id}
-                  label={item.text}
-                  placeholder="Выберите соответствие"
-                  value={typeof answer === "object" ? (answer[item.id] ?? "") : ""}
-                  options={
-                    step.options?.right?.map((option) => ({ id: option.id, label: option.text })) ?? []
-                  }
-                  disabled={!editable || busy}
-                  onChange={(value) => {
-                    const next = { ...(typeof answer === "object" ? answer : {}) }
-                    for (const key of Object.keys(next)) if (next[key] === value) delete next[key]
-                    next[item.id] = value
-                    saveDraft(next)
-                  }}
-                />
-              ))}
-            </div>
-          )}
+          <LessonAnswerFields
+            step={step}
+            answer={answer}
+            disabled={!editable || busy}
+            onAnswerChange={saveDraft}
+          />
           <div className={styles.practiceToolbar}>
             {editable && (
               <div className={styles.practiceButtons}>
