@@ -322,6 +322,12 @@ def file_path(attachment: AccompanimentAttachment) -> Path:
     return path
 
 
+async def _store_replacement(db: AsyncSession, upload) -> UUID:
+    if upload is None:
+        raise api_error(422, "FILE_REQUIRED", "Для replace требуется файл")
+    return (await write_upload(db, upload)).id
+
+
 async def replace_draft(
     db: AsyncSession,
     task: AccompanimentTask,
@@ -343,9 +349,7 @@ async def replace_draft(
     file_is_current = saved_at_ms is None or draft.file_saved_at_ms is None or saved_at_ms > draft.file_saved_at_ms
     if file_action != "keep" and file_is_current:
         if file_action == "replace":
-            if upload is None:
-                raise api_error(422, "FILE_REQUIRED", "Для replace требуется файл")
-            draft.attachment_id = (await write_upload(db, upload)).id
+            draft.attachment_id = await _store_replacement(db, upload)
         else:
             draft.attachment_id = None
         if saved_at_ms is not None:
@@ -411,10 +415,7 @@ async def submit_task(
     draft = await db.get(TaskDraft, task.id)
     inherited_id = draft.attachment_id if draft else None
     if file_action == "replace":
-        if upload is None:
-            raise api_error(422, "FILE_REQUIRED", "Для replace требуется файл")
-        attachment = await write_upload(db, upload)
-        inherited_id = attachment.id
+        inherited_id = await _store_replacement(db, upload)
     elif file_action == "remove":
         if upload is not None:
             raise api_error(422, "UNEXPECTED_FILE", "При remove файл передавать нельзя")
