@@ -4,6 +4,14 @@
 наставника. В `backend/` находятся аккаунты, диагностика, треки, проекты и сопровождение.
 Контракт HTTP и примеры запросов описаны в [backend/API.md](backend/API.md).
 
+
+## Материалы для защиты
+
+- [Длинный метод — три исправления](https://github.com/wxnlw/mybusiness-refactoring/issues/1)
+- [Дублирование кода — обработка вложения](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
+- [Диаграммы классов и схемы до и после](docs/refactoring/diagrams.md)
+- [Как запустить тесты и в каком порядке показывать изменения](docs/refactoring/README.md)
+
 ## Локальный запуск
 
 Нужны Python 3.10+, `uv` и PostgreSQL. Создайте базу и отдельного пользователя, затем запустите
