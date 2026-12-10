@@ -1,0 +1,282 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.headingCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headingRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.retakeBtn { flex: 0 0 auto; height: 44px; padding: 0 22px; border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-white); color: var(--color-accent); font-size: 15px; font-weight: 600; }
+.audienceLabel { color: var(--color-muted); font-size: 14px; font-weight: 600; }
+
+.title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-ink);
+}
+
+.subtitle {
+  max-width: 780px;
+  font-size: 22px;
+  line-height: 1.38;
+  color: var(--color-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.iconBox {
+  width: 82px;
+  height: 82px;
+  border-radius: 15px;
+  background: var(--color-tint);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardIcon {
+  width: 42px;
+  height: 42px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.cardTitle {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.cardDesc {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.divider {
+  height: 1.5px;
+  width: 100%;
+  background: var(--color-border);
+}
+
+.volumeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.volumeLabel {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.levelRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.levelPill {
+  width: 30px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.levelPillActive {
+  background: var(--color-accent);
+}
+
+.skeletonCard { min-height: 330px; }
+.skeletonIcon { width: 82px; height: 82px; border-radius: 15px; background: var(--color-soft); }
+.skeletonLine { height: 18px; width: 82%; border-radius: var(--radius-sm); background: var(--color-soft); }
+.skeletonLine:last-child { width: 55%; }
+
+.scoreText {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.footerRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.primaryBtn {
+  height: 50px;
+  padding: 0 32px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 18px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.primaryBtn:hover {
+  background: var(--color-accent-hover);
+}
+
+@media (max-width: 1040px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .title {
+    font-size: clamp(16px, 5.1vw, 20px);
+  }
+
+  .headingRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .headingCol { display: contents; }
+  .headingRow .title { grid-column: 1; grid-row: 1; }
+  .headingRow .retakeBtn { grid-column: 2; grid-row: 1; }
+  .headingRow .subtitle { grid-column: 1 / -1; grid-row: 2; }
+  .retakeBtn { height: 34px; padding: 0 12px; font-size: 12px; }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    padding: 12px;
+    gap: 8px 10px;
+    border-radius: 10px;
+  }
+
+  .cardBody {
+    display: contents;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .cardDesc,
+  .volumeBlock {
+    grid-column: 1 / -1;
+  }
+
+  .iconBox {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .cardIcon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cardTitle {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 16px;
+  }
+
+  .cardDesc {
+    grid-row: 2;
+    font-size: 12.5px;
+  }
+
+  .volumeBlock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
+    padding-top: 2px;
+  }
+
+  .volumeLabel {
+    font-size: 12.5px;
+  }
+
+  .levelRow {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .levelPill {
+    width: 24px;
+    height: 7px;
+  }
+
+  .skeletonCard { min-height: 142px; }
+  .skeletonIcon { width: 32px; height: 32px; border-radius: 8px; }
+  .skeletonLine { grid-column: 1 / -1; }
+  .skeletonIcon + .skeletonLine { grid-column: 2; align-self: center; width: 65%; }
+
+  .scoreText {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .scoreDetail {
+    display: none;
+  }
+
+  .primaryBtn {
+    width: 100%;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .footerRow {
+    flex-wrap: wrap;
+  }
+}

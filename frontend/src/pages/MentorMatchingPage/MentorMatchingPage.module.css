@@ -1,0 +1,317 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 16px;
+  width: fit-content;
+  flex-shrink: 0;
+}
+
+.backLink:hover {
+  color: var(--color-ink);
+}
+
+.backIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.projectBanner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  background: var(--color-soft);
+  flex-shrink: 0;
+}
+
+.projectIcon {
+  width: 30px;
+  height: 30px;
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.projectBannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.projectBannerLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.projectNamePlaceholder {
+  width: min(240px, 60%);
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+}
+
+.projectBannerName {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.headingCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.directoryHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.headingRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headingAction {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.headingAction:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-ink);
+}
+
+.subtitle {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.sectionLabel {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.applyBtn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 18px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.applyBtn:hover {
+  background: var(--color-accent-hover);
+}
+
+.applications {
+  display: grid;
+  gap: 10px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+.applicationCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.appliedBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.applicationInfo {
+  min-width: 0;
+}
+
+.applicationName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.applicationStatus {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.withdrawIconBtn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  display: grid;
+  place-items: center;
+}
+
+.withdrawIconBtn:hover {
+  background: var(--color-soft);
+  color: var(--color-accent);
+}
+
+.withdrawIconBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.appliedStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-tint);
+  color: var(--color-success);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.appliedIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.cancelBtn {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cancelBtn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.lockBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+  color: var(--color-muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.lockIcon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 12px;
+  }
+
+  .title { font-size: clamp(16px, 5.1vw, 20px); }
+
+  .headingRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .directoryHeading {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .headingAction { width: 100%; min-height: 38px; padding: 0 12px; font-size: 13px; }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .sectionLabel {
+    font-size: 14px;
+  }
+
+  .projectBanner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .projectBannerName {
+    font-size: 15px;
+  }
+
+  .lockBanner {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .appliedBox {
+    gap: 10px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+}

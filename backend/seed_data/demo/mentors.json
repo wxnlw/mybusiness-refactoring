@@ -1,0 +1,520 @@
+{
+  "industries": [
+    {
+      "code": "food_service",
+      "label": "Общественное питание"
+    },
+    {
+      "code": "manufacturing",
+      "label": "Производство"
+    },
+    {
+      "code": "retail",
+      "label": "Розничная торговля и интернет-магазины"
+    },
+    {
+      "code": "it",
+      "label": "Информационные технологии"
+    },
+    {
+      "code": "services",
+      "label": "Услуги"
+    }
+  ],
+  "project_stages": [
+    {
+      "code": "idea",
+      "label": "Идея"
+    },
+    {
+      "code": "mvp",
+      "label": "Прототип или MVP"
+    },
+    {
+      "code": "first_clients",
+      "label": "Первые клиенты"
+    }
+  ],
+  "mentors": [
+    {
+      "slug": "gordon-ramsay",
+      "name": "Анна Сазонова",
+      "headline": "Ресторатор и шеф-повар",
+      "about": "Открыла небольшое кафе и выстроила работу кухни в часы пик. Помогает посчитать себестоимость, выбрать формат заведения и настроить сервис.",
+      "experience_label": "13 лет",
+      "experience_anchor_year": 2013,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "food_service"
+      ],
+      "project_stage_codes": [
+        "first_clients"
+      ],
+      "help_topics": [
+        "Запуск кафе",
+        "Себестоимость меню",
+        "Сервис"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/anya-sazonova.webp",
+        "url": "/media/mentors/generated/anya-sazonova.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-gordon-ramsay",
+      "showcase_login": true,
+      "display_slug": "anya-sazonova"
+    },
+    {
+      "slug": "massimo-bottura",
+      "name": "Тимур Каримов",
+      "headline": "Разработчик меню и совладелец гастробара",
+      "about": "Разрабатывает меню из сезонных продуктов. Пробует новые блюда небольшими партиями и собирает отзывы гостей до полноценного запуска.",
+      "experience_label": "9 лет",
+      "experience_anchor_year": 2017,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "food_service"
+      ],
+      "project_stage_codes": [
+        "idea"
+      ],
+      "help_topics": [
+        "Концепция меню",
+        "Тест спроса",
+        "Работа с поставщиками"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/timur-karimov.webp",
+        "url": "/media/mentors/generated/timur-karimov.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-massimo-bottura",
+      "showcase_login": false,
+      "display_slug": "timur-karimov"
+    },
+    {
+      "slug": "wolfgang-puck",
+      "name": "Нина Волкова",
+      "headline": "Владелица кейтеринговой студии",
+      "about": "Начала с выездных завтраков и выросла до команды с собственной кухней. Помогает спланировать пробное мероприятие и подготовить первый заказ.",
+      "experience_label": "12 лет",
+      "experience_anchor_year": 2014,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "food_service"
+      ],
+      "project_stage_codes": [
+        "mvp"
+      ],
+      "help_topics": [
+        "Кейтеринг",
+        "Первый заказ",
+        "Организация кухни"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/nina-volkova.webp",
+        "url": "/media/mentors/generated/nina-volkova.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-wolfgang-puck",
+      "showcase_login": false,
+      "display_slug": "nina-volkova"
+    },
+    {
+      "slug": "enzo-ferrari",
+      "name": "Илья Морозов",
+      "headline": "Руководитель мебельной мастерской",
+      "about": "Выпускает мебель малыми сериями. Помогает перейти от эскиза к образцу, выбрать материал и оценить затраты первой партии.",
+      "experience_label": "11 лет",
+      "experience_anchor_year": 2015,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "manufacturing"
+      ],
+      "project_stage_codes": [
+        "mvp"
+      ],
+      "help_topics": [
+        "Прототип изделия",
+        "Малая серия",
+        "Подбор материалов"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/ilya-morozov.webp",
+        "url": "/media/mentors/generated/ilya-morozov.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-enzo-ferrari",
+      "showcase_login": false,
+      "display_slug": "ilya-morozov"
+    },
+    {
+      "slug": "limor-fried",
+      "name": "Алина Ким",
+      "headline": "Инженер и основательница студии электроники",
+      "about": "Собирает прототипы небольших электронных устройств. Помогает проверить техническую идею и подготовить первую рабочую версию.",
+      "experience_label": "8 лет",
+      "experience_anchor_year": 2018,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "manufacturing"
+      ],
+      "project_stage_codes": [
+        "idea"
+      ],
+      "help_topics": [
+        "Электроника",
+        "Быстрые прототипы",
+        "Подготовка производства"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/alina-kim.webp",
+        "url": "/media/mentors/generated/alina-kim.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-limor-fried",
+      "showcase_login": false,
+      "display_slug": "alina-kim"
+    },
+    {
+      "slug": "kiichiro-toyoda",
+      "name": "Руслан Данилов",
+      "headline": "Руководитель малого производства",
+      "about": "Работает с серийным выпуском комплектующих. Помогает выстроить контроль качества и планировать работу цеха после первых заказов.",
+      "experience_label": "17 лет",
+      "experience_anchor_year": 2009,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "manufacturing"
+      ],
+      "project_stage_codes": [
+        "first_clients"
+      ],
+      "help_topics": [
+        "Контроль качества",
+        "Масштабирование",
+        "Производственные процессы"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/ruslan-danilov.webp",
+        "url": "/media/mentors/generated/ruslan-danilov.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-kiichiro-toyoda",
+      "showcase_login": false,
+      "display_slug": "ruslan-danilov"
+    },
+    {
+      "slug": "sara-blakely",
+      "name": "Вера Лытина",
+      "headline": "Основательница магазина домашнего текстиля",
+      "about": "Проверяет новые модели небольшими партиями в своём магазине. Помогает сформировать ассортимент и понять, за что покупатели готовы платить.",
+      "experience_label": "7 лет",
+      "experience_anchor_year": 2019,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "retail"
+      ],
+      "project_stage_codes": [
+        "idea"
+      ],
+      "help_topics": [
+        "Проверка спроса",
+        "Товарная линейка",
+        "Первая выкладка"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/vera-lytina.webp",
+        "url": "/media/mentors/generated/vera-lytina.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-sara-blakely",
+      "showcase_login": false,
+      "display_slug": "vera-lytina"
+    },
+    {
+      "slug": "levi-strauss",
+      "name": "Никита Орлов",
+      "headline": "Предприниматель в онлайн-торговле",
+      "about": "Запустил интернет-магазин и наладил упаковку и отгрузку. Помогает проверить карточку товара и подготовить первые продажи на маркетплейсе.",
+      "experience_label": "10 лет",
+      "experience_anchor_year": 2016,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "retail"
+      ],
+      "project_stage_codes": [
+        "mvp"
+      ],
+      "help_topics": [
+        "Карточка товара",
+        "Логистика",
+        "Первый запуск на маркетплейсе"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/nikita-orlov.webp",
+        "url": "/media/mentors/generated/nikita-orlov.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-levi-strauss",
+      "showcase_login": false,
+      "display_slug": "nikita-orlov"
+    },
+    {
+      "slug": "sam-walton",
+      "name": "Ольга Беляева",
+      "headline": "Владелица магазина товаров для дома",
+      "about": "Управляет ассортиментом и закупками в небольшом магазине. Помогает понять маржу, выбрать поставщиков и наладить повторные продажи.",
+      "experience_label": "16 лет",
+      "experience_anchor_year": 2010,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "retail"
+      ],
+      "project_stage_codes": [
+        "first_clients"
+      ],
+      "help_topics": [
+        "Закупки",
+        "Ценообразование",
+        "Повторные продажи"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/olga-belyaeva.webp",
+        "url": "/media/mentors/generated/olga-belyaeva.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-sam-walton",
+      "showcase_login": false,
+      "display_slug": "olga-belyaeva"
+    },
+    {
+      "slug": "lisa-su",
+      "name": "Мария Волкова",
+      "headline": "Руководительница продуктовой IT-студии",
+      "about": "Помогает командам собрать первую рабочую версию цифрового продукта. На встречах разбирает пользовательские сценарии и границы пилота.",
+      "experience_label": "11 лет",
+      "experience_anchor_year": 2015,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "it"
+      ],
+      "project_stage_codes": [
+        "mvp"
+      ],
+      "help_topics": [
+        "Продуктовая стратегия",
+        "MVP",
+        "Пилот цифрового продукта"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/mariya-volkova.webp",
+        "url": "/media/mentors/generated/mariya-volkova.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-lisa-su",
+      "showcase_login": true,
+      "display_slug": "mariya-volkova"
+    },
+    {
+      "slug": "steve-jobs",
+      "name": "Антон Лапин",
+      "headline": "Основатель команды разработки",
+      "about": "Запускал прикладные цифровые сервисы для малого бизнеса. Помогает подготовить релиз, обсудить метрики и привести продукт к первым клиентам.",
+      "experience_label": "15 лет",
+      "experience_anchor_year": 2011,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "it"
+      ],
+      "project_stage_codes": [
+        "first_clients"
+      ],
+      "help_topics": [
+        "Релиз продукта",
+        "Первые B2B-клиенты",
+        "Продуктовые метрики"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/anton-lapin.webp",
+        "url": "/media/mentors/generated/anton-lapin.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-steve-jobs",
+      "showcase_login": false,
+      "display_slug": "anton-lapin"
+    },
+    {
+      "slug": "kevin-systrom",
+      "name": "Денис Ли",
+      "headline": "Дизайнер мобильных продуктов",
+      "about": "Проверяет идеи мобильных сервисов с помощью прототипов и интервью. Помогает заметить сложные шаги для пользователя до начала разработки.",
+      "experience_label": "7 лет",
+      "experience_anchor_year": 2019,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "it"
+      ],
+      "project_stage_codes": [
+        "idea"
+      ],
+      "help_topics": [
+        "Исследование интерфейсов",
+        "Мобильные продукты",
+        "Проверка гипотез"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/denis-lee.webp",
+        "url": "/media/mentors/generated/denis-lee.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-kevin-systrom",
+      "showcase_login": false,
+      "display_slug": "denis-lee"
+    },
+    {
+      "slug": "stelios-haji-ioannou",
+      "name": "Карина Зуева",
+      "headline": "Руководительница компании бытовых услуг",
+      "about": "Выстроила запись и обслуживание в локальном сервисном бизнесе. Помогает подобрать цену, организовать приём заявок и поднять качество сервиса.",
+      "experience_label": "12 лет",
+      "experience_anchor_year": 2014,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "services"
+      ],
+      "project_stage_codes": [
+        "first_clients"
+      ],
+      "help_topics": [
+        "Ценообразование услуг",
+        "Приём заявок",
+        "Качество сервиса"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/karina-zueva.webp",
+        "url": "/media/mentors/generated/karina-zueva.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-stelios-haji-ioannou",
+      "showcase_login": false,
+      "display_slug": "karina-zueva"
+    },
+    {
+      "slug": "david-kelley",
+      "name": "Павел Савин",
+      "headline": "Консультант по проектированию услуг",
+      "about": "Исследует путь клиента в небольших сервисных командах. Помогает подготовить интервью и проверить новую услугу на простом прототипе.",
+      "experience_label": "9 лет",
+      "experience_anchor_year": 2017,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "services"
+      ],
+      "project_stage_codes": [
+        "idea"
+      ],
+      "help_topics": [
+        "Интервью с клиентами",
+        "Проектирование услуг",
+        "Прототип сервиса"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/pavel-savin.webp",
+        "url": "/media/mentors/generated/pavel-savin.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-david-kelley",
+      "showcase_login": false,
+      "display_slug": "pavel-savin"
+    },
+    {
+      "slug": "guy-laliberte",
+      "name": "Елена Арсеньева",
+      "headline": "Продюсер культурных событий",
+      "about": "Организует небольшие выставки и мероприятия. Помогает собрать первую программу, составить бюджет и договориться с площадкой.",
+      "experience_label": "8 лет",
+      "experience_anchor_year": 2018,
+      "experience_basis": "Демонстрационный профиль",
+      "industry_codes": [
+        "services"
+      ],
+      "project_stage_codes": [
+        "mvp"
+      ],
+      "help_topics": [
+        "Пробное мероприятие",
+        "Бюджет события",
+        "Сбор команды"
+      ],
+      "meeting_format": "online",
+      "bio_sources": [],
+      "portrait": {
+        "file": "public_media/mentors/generated/lena-arsenyeva.webp",
+        "url": "/media/mentors/generated/lena-arsenyeva.webp",
+        "source": "ImageGen"
+      },
+      "is_demo": true,
+      "accepts_demo_applications": true,
+      "teacher_seed_key": "demo-mentor-guy-laliberte",
+      "showcase_login": false,
+      "display_slug": "lena-arsenyeva"
+    }
+  ]
+}

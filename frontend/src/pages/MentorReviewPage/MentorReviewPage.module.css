@@ -1,0 +1,333 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 16px;
+  width: fit-content;
+}
+
+.backLink:hover {
+  color: var(--color-ink);
+}
+
+.backIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headingCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-ink);
+}
+
+.context {
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.statusBadge {
+  min-width: 148px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-soft);
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusBadgeSuccess {
+  background: var(--color-success-tint);
+  color: var(--color-success);
+}
+
+.criteriaCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.cardHeadingSmall {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.criteriaText {
+  font-size: 19px;
+  line-height: 1.38;
+  color: var(--color-ink);
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panelCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 380px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.cardHeading,
+.commentLabel {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.answerBox {
+  flex: 1;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+}
+
+.filesList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-soft);
+}
+
+.fileIcon {
+  width: 26px;
+  height: 26px;
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.fileMeta {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  font-size: 17px;
+  color: var(--color-ink);
+}
+
+.fileSize {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.downloadBtn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.downloadBtn:hover {
+  background: var(--color-border);
+  color: var(--color-ink);
+}
+
+.downloadIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.commentTextarea {
+  height: var(--answer-field-height);
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.commentTextarea:focus {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.decisionRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.outlineBtn {
+  height: 50px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-white);
+  color: var(--color-accent);
+  font-size: 17px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.outlineBtn:hover {
+  background: var(--color-tint);
+}
+
+.primaryBtn {
+  height: 50px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 17px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.primaryBtn:hover {
+  background: var(--color-accent-hover);
+}
+
+.noticeBox {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-success-tint);
+  color: var(--color-success);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 960px) {
+  .reviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .panelCard {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .backLink {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .context {
+    font-size: 14px;
+  }
+
+  .statusBadge {
+    height: 30px;
+    min-width: auto;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .criteriaCard,
+  .panelCard {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+
+  .cardHeading,
+  .cardHeadingSmall,
+  .commentLabel {
+    font-size: 16px;
+  }
+
+  .criteriaText,
+  .answerBox {
+    font-size: 13.5px;
+  }
+
+  .answerBox {
+    padding: 10px 12px;
+  }
+
+  .commentTextarea {
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+
+  .fileRow {
+    min-height: 46px;
+    padding: 8px 12px;
+  }
+
+  .fileName {
+    font-size: 14px;
+  }
+
+  .decisionRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .outlineBtn,
+  .primaryBtn {
+    height: 38px;
+    font-size: 14px;
+  }
+}

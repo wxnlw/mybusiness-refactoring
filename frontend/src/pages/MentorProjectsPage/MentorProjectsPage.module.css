@@ -1,0 +1,182 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.headingCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-ink);
+}
+
+.subtitle {
+  font-size: 20px;
+  color: var(--color-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.cardTitle {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.statusPill {
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cardDesc {
+  font-size: 17px;
+  color: var(--color-muted);
+  flex: 1;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.metaIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.reviewBtn {
+  height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background var(--transition-fast);
+}
+
+.reviewBtn:hover {
+  background: var(--color-accent-hover);
+}
+
+.meetingForm,
+.meetingForm label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.meetingForm {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.meetingTitle {
+  font-weight: 600;
+}
+
+.meetingForm label {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.meetingForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  background: var(--color-white);
+}
+
+.meetingForm input:focus {
+  border-color: var(--color-accent);
+}
+
+.arrowIcon {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 12px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+
+  .cardTitle {
+    font-size: 16px;
+  }
+
+  .statusPill {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+
+  .cardDesc,
+  .metaRow {
+    font-size: 13px;
+  }
+
+  .reviewBtn {
+    height: 36px;
+    font-size: 13px;
+  }
+}

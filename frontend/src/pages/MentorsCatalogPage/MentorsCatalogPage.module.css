@@ -1,0 +1,52 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  gap: 16px;
+}
+
+.stickyTop { display: flex; flex-direction: column; gap: 14px; flex-shrink: 0; }
+.headingCol { display: flex; flex-direction: column; gap: 4px; }
+.title { font-size: 42px; font-weight: 700; line-height: 1.15; color: var(--color-ink); }
+.subtitle { font-size: 19px; color: var(--color-muted); }
+.filtersRow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.searchField {
+  flex: 1;
+  min-width: min(100%, 260px);
+  height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color var(--transition-fast);
+}
+.searchField:focus-within { border-color: var(--color-accent); }
+.searchIcon { width: 19px; height: 19px; color: var(--color-muted); flex-shrink: 0; }
+.searchInput { flex: 1; min-width: 0; border: none; background: transparent; font-size: 16px; color: var(--color-ink); }
+.searchInput::placeholder { color: var(--color-muted); }
+.filterWrap { width: 230px; flex-shrink: 0; }
+.workspace { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: stretch; }
+.scrollArea { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; container-type: inline-size; }
+.moreStatus { display: grid; justify-items: center; gap: 8px; padding: 12px; text-align: center; color: var(--color-muted); }
+.sentinel { flex: 0 0 1px; }
+.emptyState { flex: 1; min-height: 220px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.emptyTitle { font-size: 22px; font-weight: 600; color: var(--color-ink); }
+.emptyDesc { font-size: 16px; color: var(--color-muted); }
+.resetBtn { height: 40px; padding: 0 20px; border-radius: var(--radius-pill); border: 1.5px solid var(--color-accent); background: var(--color-white); color: var(--color-accent); font-size: 15px; font-weight: 600; }
+
+@media (max-width: 768px) {
+  .page { gap: 10px; }
+  .stickyTop { gap: 8px; }
+  .title { font-size: 21px; }
+  .subtitle { font-size: 13px; }
+  .filtersRow { display: grid; grid-template-columns: minmax(0, 1fr) clamp(122px, 36%, 166px); gap: 8px; }
+  .searchField { min-width: 0; height: 42px; padding: 0 10px; gap: 7px; }
+  .searchIcon { width: 16px; height: 16px; }
+  .searchInput { font-size: 16px; }
+  .filterWrap { width: 100%; }
+}

@@ -1,0 +1,72 @@
+.skeleton {
+  width: 100%;
+}
+
+.image,
+.line,
+.shortLine {
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+}
+
+.skeletonGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.cards .skeletonGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.block {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.image { min-height: 112px; }
+.line { width: 76%; height: 18px; }
+.shortLine { width: 46%; height: 14px; }
+.list .image { min-height: 20px; width: min(28%, 170px); }
+.form .image { min-height: 170px; }
+.lesson .image { min-height: clamp(180px, 32vw, 380px); }
+
+.state {
+  min-height: min(52vh, 460px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.retry {
+  padding: 9px 17px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent);
+  background: var(--color-white);
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.retry:hover {
+  background: var(--color-tint);
+}
+
+.retry:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}

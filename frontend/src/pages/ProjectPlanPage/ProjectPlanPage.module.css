@@ -1,0 +1,1010 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 16px;
+  width: fit-content;
+}
+
+.backLink:hover {
+  color: var(--color-ink);
+}
+
+.backIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-ink);
+}
+
+.titleSkeleton {
+  width: min(460px, 72%);
+  height: 54px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-soft) 25%, var(--color-border) 50%, var(--color-soft) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.tabsRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tabBtn {
+  height: 40px;
+  padding: 0 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 16px;
+  font-weight: 500;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.tabBtn:hover {
+  background: var(--color-soft);
+  color: var(--color-ink);
+}
+
+.tabBtnActive {
+  background: var(--color-tint);
+  color: var(--color-accent);
+}
+
+.tabBtnActive:hover {
+  background: var(--color-tint);
+  color: var(--color-accent);
+}
+
+.skeletonTab {
+  width: 104px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--color-soft);
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonTab:nth-child(2) {
+  width: 126px;
+}
+
+.skeletonTab:nth-child(3) {
+  width: 138px;
+}
+
+.skeletonTabActive {
+  background: var(--color-tint);
+}
+
+.skeletonBlock {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-soft) 25%, var(--color-border) 50%, var(--color-soft) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonEdit {
+  width: 132px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+}
+
+.skeletonProgressTitle {
+  width: 44%;
+  height: 22px;
+}
+
+.skeletonProgressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeletonProgressTrack {
+  flex: 1;
+  height: 9px;
+  border-radius: var(--radius-pill);
+}
+
+.skeletonPercent {
+  width: 38px;
+  height: 18px;
+}
+
+.skeletonTaskNumber {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.skeletonTaskCard {
+  min-width: 0;
+  min-height: 96px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+}
+
+.skeletonTaskTitle {
+  width: 48%;
+  height: 18px;
+}
+
+.skeletonTaskDesc {
+  width: 78%;
+  height: 15px;
+}
+
+.skeletonSideTitle {
+  width: 70%;
+  height: 24px;
+}
+
+.skeletonMentorRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeletonMentorPhoto {
+  width: 72px;
+  height: 86px;
+  flex-shrink: 0;
+}
+
+.skeletonMentorText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonSideLine,
+.skeletonSideLineShort {
+  width: 100%;
+  height: 16px;
+}
+
+.skeletonSideLineShort {
+  width: 62%;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  gap: 20px;
+  align-items: start;
+}
+
+.mainCol {
+  min-width: 0;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.progressHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.progressBarRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition: width var(--transition-base);
+}
+
+.progressPercent {
+  font-size: 16px;
+  color: var(--color-ink);
+  min-width: 38px;
+  text-align: right;
+}
+
+.tasksList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.taskRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.taskNumber {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-soft);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.taskNumberCurrent {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-white);
+}
+
+.taskCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.taskCard:hover {
+  border-color: var(--color-accent);
+}
+
+.taskCardCompleted {
+  background: var(--color-soft);
+}
+
+.taskCardCurrent {
+  background: var(--color-tint);
+  border-color: var(--color-accent);
+}
+
+.taskCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.taskTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.taskDesc {
+  font-size: 16px;
+  line-height: 1.38;
+  color: var(--color-muted);
+}
+
+.taskFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.taskStatus {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.taskArrow {
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+}
+
+.taskArrowAccent {
+  color: var(--color-accent);
+}
+
+.sideCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mentorCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.mentorCardHeading {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.mentorProfile,
+.mentorDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mentorPhotoWrap {
+  width: 100%;
+  height: 296px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-soft);
+}
+
+.mentorPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.panelPhotoWrap {
+  width: 100%;
+  height: 260px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-soft);
+}
+
+.panelInfoRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.panelInfoIcon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+}
+
+.panelAboutTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.panelAboutText {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.mentorName {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.mentorRole {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.mentorOutlineBtn {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-white);
+  color: var(--color-accent);
+  font-size: 17px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background var(--transition-fast);
+}
+
+.editBriefBtn svg {
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+}
+
+.mentorOutlineBtn:hover {
+  background: var(--color-tint);
+}
+
+.mentorPrimaryBtn {
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 17px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background var(--transition-fast);
+}
+
+.mentorPrimaryBtn:hover {
+  background: var(--color-accent-hover);
+}
+
+.maxIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.nextMeetingCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.nextMeetingLabel {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.nextMeetingDate {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.nextMeetingFormat {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.subSectionTitle {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.emptyBlock {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: var(--color-soft);
+  color: var(--color-muted);
+  font-size: 16px;
+}
+
+.meetingsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meetingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.meetingInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meetingDate {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.meetingTopic {
+  font-size: 16px;
+  color: var(--color-ink);
+}
+
+.meetingFormat {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.meetingLinkBtn {
+  height: 40px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+.aboutHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.editBriefBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-white);
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.editBriefBtn:hover {
+  background: var(--color-tint);
+}
+
+.briefGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.briefItem,
+.briefItemFull {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.briefItemFull {
+  grid-column: 1 / -1;
+}
+
+.briefLabel {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.briefValue {
+  font-size: 17px;
+  color: var(--color-ink);
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(41, 39, 37, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 80;
+}
+
+.modalCard {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modalClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalCloseIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.modalHeader {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.modalPhoto {
+  width: 100px;
+  height: 120px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  object-position: top center;
+}
+
+.modalMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 28px;
+}
+
+.modalName {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.modalRole {
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.modalSub {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.modalAboutTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.modalAboutText {
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--color-muted);
+}
+
+@media (max-width: 1040px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .backLink {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .backIcon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .titleSkeleton {
+    height: 25px;
+  }
+
+  .skeletonEdit {
+    width: 110px;
+    height: 34px;
+  }
+
+  .tabsRow {
+    gap: 6px;
+  }
+
+  .tabBtn {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .skeletonTab {
+    width: 66px;
+    height: 32px;
+  }
+
+  .skeletonTab:nth-child(2) {
+    width: 76px;
+  }
+
+  .skeletonTab:nth-child(3) {
+    width: 92px;
+  }
+
+  .skeletonProgressTitle {
+    height: 17px;
+  }
+
+  .skeletonProgressTrack {
+    height: 7px;
+  }
+
+  .skeletonTaskNumber {
+    width: 26px;
+    height: 26px;
+  }
+
+  .skeletonTaskCard {
+    min-height: 70px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .skeletonTaskTitle {
+    height: 14px;
+  }
+
+  .skeletonTaskDesc {
+    height: 12px;
+  }
+
+  .skeletonSideTitle {
+    height: 18px;
+  }
+
+  .skeletonMentorPhoto {
+    width: 48px;
+    height: 58px;
+  }
+
+  .skeletonSideLine,
+  .skeletonSideLineShort {
+    height: 13px;
+  }
+
+  .layout {
+    gap: 12px;
+  }
+
+  .planCard {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 10px;
+  }
+
+  .progressTitle {
+    font-size: 14px;
+  }
+
+  .progressTrack {
+    height: 7px;
+  }
+
+  .progressPercent {
+    font-size: 13px;
+  }
+
+  .tasksList {
+    gap: 8px;
+  }
+
+  .taskRow {
+    gap: 8px;
+  }
+
+  .taskNumber {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .taskCard {
+    padding: 10px 12px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  .taskCardBody {
+    gap: 3px;
+  }
+
+  .taskTitle {
+    font-size: 14px;
+  }
+
+  .taskDesc {
+    font-size: 12px;
+    line-height: 1.32;
+  }
+
+  .taskStatus {
+    font-size: 11.5px;
+  }
+
+  .taskArrow {
+    width: 14px;
+    height: 14px;
+  }
+
+  .sideCol {
+    gap: 10px;
+  }
+
+  .mentorCard {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  .mentorCardHeading {
+    font-size: 15px;
+  }
+
+  .mentorProfile {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mentorDetails {
+    gap: 4px;
+  }
+
+  .mentorPhotoWrap {
+    flex: 0 0 72px;
+    height: 86px;
+  }
+
+  .mentorName {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .mentorRole {
+    font-size: 12px;
+    line-height: 1.32;
+  }
+
+  .mentorOutlineBtn {
+    align-self: flex-start;
+    height: auto;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .mentorPrimaryBtn {
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .maxIcon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .nextMeetingCard {
+    padding: 12px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .nextMeetingLabel,
+  .nextMeetingFormat {
+    font-size: 12.5px;
+  }
+
+  .nextMeetingDate {
+    font-size: 16px;
+  }
+
+  .aboutHeaderRow {
+    gap: 8px;
+  }
+
+  .subSectionTitle {
+    font-size: 17px;
+  }
+
+  .editBriefBtn {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .briefGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .briefItem,
+  .briefItemFull {
+    padding: 10px 12px;
+  }
+
+  .briefValue {
+    font-size: 14px;
+  }
+}

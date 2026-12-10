@@ -1,0 +1,41 @@
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-size: 15px;
+}
+
+.compact {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.error {
+  background: var(--color-tint);
+  color: #9e3020;
+}
+
+.activity button {
+  flex-shrink: 0;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.activity button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.spinner {
+  --spinner-size: 18px;
+  --spinner-stroke-width: 5;
+}

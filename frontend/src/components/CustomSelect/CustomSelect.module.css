@@ -1,0 +1,158 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-ink);
+  font-size: 17px;
+  text-align: left;
+  transition: border-color var(--transition-fast);
+}
+
+.triggerField {
+  height: 50px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+}
+
+.triggerPill {
+  height: 50px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+}
+
+.trigger:hover {
+  border-color: var(--color-muted);
+}
+
+.trigger:focus-visible,
+.trigger[data-focus-visible],
+.trigger[data-pressed],
+.root[data-open] .trigger {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.valueText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.root[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+.popover {
+  width: var(--trigger-width);
+  max-height: 280px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-white);
+  box-shadow: 0 10px 30px rgba(41, 39, 37, 0.12);
+  padding: 6px;
+  z-index: 120;
+  animation: popIn 150ms ease;
+}
+
+.listBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--color-ink);
+  cursor: pointer;
+  outline: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.item[data-focused],
+.item[data-hovered] {
+  background: var(--color-soft);
+}
+
+.item[data-selected] {
+  background: var(--color-tint);
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .triggerField,
+  .triggerPill {
+    height: 44px;
+    font-size: 15px;
+    padding: 0 14px;
+  }
+
+  .triggerPill {
+    height: 42px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .triggerPill .chevron {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pillPopover {
+    min-width: min(210px, calc(100vw - 24px));
+  }
+
+  .item {
+    font-size: 15px;
+    padding: 9px 10px;
+  }
+}
