@@ -25,6 +25,12 @@ QUESTIONNAIRE_FIELDS = (
     "solution_benefit", "mentor_request"
 )
 
+INDUSTRY_MATCH_SCORE = 8
+STAGE_MATCH_SCORE = 6
+AUDIENCE_MATCH_SCORE = 4
+MIN_REQUEST_TERM_LENGTH = 4
+MAX_REQUEST_MATCH_SCORE = 6
+
 
 def missing() -> HTTPException:
     return api_error(404, "PROJECT_NOT_FOUND", "Проект не найден")
@@ -256,9 +262,9 @@ def mentor_match_score(mentor: Mentor, project: dict) -> int:
     """Put mentors with relevant project experience first for AI and demo ranking."""
     score = 0
     if project.get("industry") in (mentor.industry_codes or []):
-        score += 8
+        score += INDUSTRY_MATCH_SCORE
     if project.get("stage") in (mentor.project_stage_codes or []):
-        score += 6
+        score += STAGE_MATCH_SCORE
 
     category = project.get("project_audience")
     if isinstance(category, Audience):
@@ -278,13 +284,16 @@ def mentor_match_score(mentor: Mentor, project: dict) -> int:
         [mentor.headline or "", mentor.about or "", *(mentor.help_topics or [])]
     ).casefold()
     if any(term in profile_text for term in category_terms.get(category, ())):
-        score += 4
+        score += AUDIENCE_MATCH_SCORE
 
     request_text = " ".join(
         str(project.get(field) or "")
         for field in ("mentor_request", "problem", "solution_benefit")
     ).casefold()
-    request_terms = {term for term in re.findall(r"[\w-]+", request_text) if len(term) >= 4}
+    request_terms = {
+        term for term in re.findall(r"[\w-]+", request_text)
+        if len(term) >= MIN_REQUEST_TERM_LENGTH
+    }
     expertise_text = " ".join([mentor.headline or "", *(mentor.help_topics or [])]).casefold()
-    score += min(6, sum(term in expertise_text for term in request_terms))
+    score += min(MAX_REQUEST_MATCH_SCORE, sum(term in expertise_text for term in request_terms))
     return score
