@@ -212,14 +212,14 @@ class ProcessDiagnosticTests(unittest.IsolatedAsyncioTestCase):
             patch.object(worker, "get_questions", new_callable=AsyncMock, return_value=[]),
             patch.object(worker, "score_answers", new_callable=AsyncMock, side_effect=asyncio.CancelledError),
             patch.object(worker, "release_check", release_check),
+            self.assertRaises(asyncio.CancelledError),
         ):
-            with self.assertRaises(asyncio.CancelledError):
-                await worker.process_diagnostic(
-                    self.user_id,
-                    FakeSessionFactory(FakeSession(attempt=attempt)),
-                    ai_client=object(),
-                    version=self.version,
-                )
+            await worker.process_diagnostic(
+                self.user_id,
+                FakeSessionFactory(FakeSession(attempt=attempt)),
+                ai_client=object(),
+                version=self.version,
+            )
 
         release_check.assert_awaited_once_with(
             self.user_id,

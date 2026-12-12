@@ -62,6 +62,7 @@ export default function MentorMatchingPage() {
         title: project.data.title,
         industry: project.data.industry,
         stage: project.data.stage,
+        project_audience: project.data.project_audience,
         audience: project.data.audience,
         problem: project.data.problem,
         solution_benefit: project.data.solution_benefit,

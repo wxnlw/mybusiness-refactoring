@@ -4,7 +4,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import service
 from app.auth.dependencies import access_cookie, get_current_user
-from app.auth.schemas import Actor, LoginCredentials, Profile, ProfileUpdate, Registration, TestLogin
+from app.auth.schemas import (
+    Actor,
+    LoginCredentials,
+    Profile,
+    ProfileUpdate,
+    Registration,
+    TestLogin,
+)
 from app.auth.tokens import REFRESH_COOKIE, get_auth, read_token, set_cookies
 from app.config import get_settings
 from app.database import get_db
