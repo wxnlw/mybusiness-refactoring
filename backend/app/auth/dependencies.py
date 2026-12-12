@@ -3,8 +3,9 @@ from fastapi.security import APIKeyCookie
 
 from app.auth.schemas import Actor
 from app.auth.service import active_session, get_actor
-from app.auth.tokens import ACCESS_COOKIE, read_token, require_csrf, unauthorized
+from app.auth.tokens import ACCESS_COOKIE, read_token, require_csrf
 from app.database import get_session_factory
+from app.errors import api_error
 
 access_cookie = APIKeyCookie(name=ACCESS_COOKIE, scheme_name="AccessCookie", auto_error=False)
 

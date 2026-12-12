@@ -31,7 +31,9 @@ USER_EMAIL = "demo-student-ivan@example.com"
 ACCOMPANIMENT_PROJECT_ID = UUID("00000000-0000-4000-8000-000000000022")
 DRAFT_PROJECT_ID = UUID("00000000-0000-4000-8000-000000000023")
 PROJECTS_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_projects.json"
-LEARNING_ANSWERS_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_learning_answers.json"
+LEARNING_ANSWERS_FILE = (
+    Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_learning_answers.json"
+)
 
 
 async def create_user(db: AsyncSession, password_hash: str) -> None:
@@ -113,9 +115,7 @@ async def seed_accompaniment_showcase(db: AsyncSession, tasks: list[Accompanimen
         .limit(1)
     )
     draft = await db.scalar(
-        select(TaskDraft.task_id)
-        .where(TaskDraft.task_id.in_([task.id for task in tasks]))
-        .limit(1)
+        select(TaskDraft.task_id).where(TaskDraft.task_id.in_([task.id for task in tasks])).limit(1)
     )
     if existing is not None or draft is not None:
         return
@@ -123,24 +123,34 @@ async def seed_accompaniment_showcase(db: AsyncSession, tasks: list[Accompanimen
     now = utcnow()
     examples = {
         1: (
-            "Наш проект «Кофе без очереди» помогает студентам заранее заказать напиток в буфете "
-            "рядом с кампусом. В часы пик очередь занимает почти всю перемену. Мы начнём с "
-            "предзаказа двух напитков в одном университетском буфете.",
-            "Вы ясно описали конкретную проблему и ограничили первый запуск одним буфетом. "
-            "Хорошая основа для проверки спроса. Засчитываю.",
+            (
+                "Наш проект «Кофе без очереди» помогает студентам заранее заказать напиток в буфете "
+                "рядом с кампусом. В часы пик очередь занимает почти всю перемену. Мы начнём с "
+                "предзаказа двух напитков в одном университетском буфете."
+            ),
+            (
+                "Вы ясно описали конкретную проблему и ограничили первый запуск одним буфетом. "
+                "Хорошая основа для проверки спроса. Засчитываю."
+            ),
             "accepted",
         ),
         2: (
-            "Я поговорил с двумя одногруппниками. Оба сказали, что в часы пик не успевают купить "
-            "кофе между парами. Пока не спрашивал, стали бы они оформлять заказ заранее.",
-            "Добавьте ещё три интервью и задавайте вопросы о последней покупке кофе и времени "
-            "ожидания. Пока в ответах мало данных о готовности пользоваться предзаказом.",
+            (
+                "Я поговорил с двумя одногруппниками. Оба сказали, что в часы пик не успевают купить "
+                "кофе между парами. Пока не спрашивал, стали бы они оформлять заказ заранее."
+            ),
+            (
+                "Добавьте ещё три интервью и задавайте вопросы о последней покупке кофе и времени "
+                "ожидания. Пока в ответах мало данных о готовности пользоваться предзаказом."
+            ),
             "revision_requested",
         ),
         3: (
-            "На ближайшие две недели планирую узнать правила буфета, поговорить ещё с тремя "
-            "студентами, выбрать два напитка и нарисовать экран предзаказа. За разговоры отвечаю я, "
-            "за макет поможет одногруппница. Затем покажем экран студентам и соберём замечания.",
+            (
+                "На ближайшие две недели планирую узнать правила буфета, поговорить ещё с тремя "
+                "студентами, выбрать два напитка и нарисовать экран предзаказа. За разговоры отвечаю я, "
+                "за макет поможет одногруппница. Затем покажем экран студентам и соберём замечания."
+            ),
             None,
             "submitted",
         ),
@@ -172,9 +182,7 @@ async def seed_existing_showcase_if_present(db: AsyncSession) -> None:
     if project is None or project.mentor_id is None:
         return
     plan = await db.scalar(
-        select(AccompanimentPlan).where(
-            AccompanimentPlan.project_id == ACCOMPANIMENT_PROJECT_ID
-        )
+        select(AccompanimentPlan).where(AccompanimentPlan.project_id == ACCOMPANIMENT_PROJECT_ID)
     )
     if plan is None:
         plan = await create_plan(db, ACCOMPANIMENT_PROJECT_ID)
