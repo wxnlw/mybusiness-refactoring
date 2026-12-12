@@ -2,7 +2,6 @@ import asyncio
 from uuid import uuid4
 
 from conftest import ORIGIN, PASSWORD, access_csrf, open_client, register
-from scripts.seed_proda import USER_ID, create_user
 from sqlalchemy import func, select
 
 from app.auth.models import Session
@@ -10,6 +9,7 @@ from app.auth.service import hash_password
 from app.auth.tokens import REFRESH_COOKIE
 from app.config import get_settings
 from app.database import get_session_factory
+from scripts.seed_proda import USER_ID, create_user
 
 
 async def test_simplified_registration_accepts_short_values(client):
