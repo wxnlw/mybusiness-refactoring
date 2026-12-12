@@ -6,6 +6,7 @@ import { LoadingSkeleton, ResourceError } from "../../components/AsyncState/Asyn
 import { useCachedDiagnostic } from "../../contexts/LearningCacheContext"
 import { useToast } from "../../contexts/ToastContext"
 import useDraftAutosave from "../../hooks/useDraftAutosave"
+import { selectMatchingAnswer } from "../../learning/matchingAnswer"
 import ArrowRightIcon from "../../assets/icons/arrow-right.svg?react"
 import buttonStyles from "../../styles/ButtonContent.module.css"
 import {
@@ -290,10 +291,7 @@ export default function DiagnosticTestPage() {
                     label: option.text,
                   }))}
                   onChange={(right) => {
-                    const next = { ...(typeof answer === "object" && answer ? answer : {}) }
-                    for (const key of Object.keys(next)) if (next[key] === right) delete next[key]
-                    next[item.id] = right
-                    void choose(next)
+                    void choose(selectMatchingAnswer(answer, item.id, right))
                   }}
                 />
               </div>
