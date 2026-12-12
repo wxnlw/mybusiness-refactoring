@@ -5,18 +5,16 @@
 Контракт HTTP и примеры запросов описаны в [backend/API.md](backend/API.md).
 
 
-## Материалы для защиты
+## Рефакторинг
 
-- [Простой текст защиты и ответы на вопросы](docs/refactoring/defense.md)
-- [Соответствие ТЗ и правила подсчёта баллов](docs/refactoring/compliance.md)
-- [Короткий пример: магические константы](https://github.com/wxnlw/mybusiness-refactoring/issues/3)
-- [Короткий пример: общее правило сопоставления ответов](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
+- [Каталог изменений](docs/refactoring/README.md)
+- [Магические константы](https://github.com/wxnlw/mybusiness-refactoring/issues/3)
+- [Общее правило сопоставления ответов](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
 - [Длинный метод — три исправления](https://github.com/wxnlw/mybusiness-refactoring/issues/1)
 - [Дублирование кода — обработка вложения](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
 - [Диаграммы классов и схемы до и после](docs/refactoring/diagrams.md)
 - [Сравнение классов до и после с объяснением связей](docs/refactoring/class-comparison.md)
 - [Команды запуска и карта тестовых приёмов](docs/refactoring/testing.md)
-- [Как запустить тесты и в каком порядке показывать изменения](docs/refactoring/README.md)
 
 ## Локальный запуск
 
