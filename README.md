@@ -4,6 +4,18 @@
 наставника. В `backend/` находятся аккаунты, диагностика, треки, проекты и сопровождение.
 Контракт HTTP и примеры запросов описаны в [backend/API.md](backend/API.md).
 
+
+## Рефакторинг
+
+- [Каталог изменений](docs/refactoring/README.md)
+- [Магические константы](https://github.com/wxnlw/mybusiness-refactoring/issues/3)
+- [Общее правило сопоставления ответов](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
+- [Длинный метод — три исправления](https://github.com/wxnlw/mybusiness-refactoring/issues/1)
+- [Дублирование кода — обработка вложения](https://github.com/wxnlw/mybusiness-refactoring/issues/2)
+- [Диаграммы классов и схемы до и после](docs/refactoring/diagrams.md)
+- [Сравнение классов до и после с объяснением связей](docs/refactoring/class-comparison.md)
+- [Команды запуска и карта тестовых приёмов](docs/refactoring/testing.md)
+
 ## Локальный запуск
 
 Нужны Python 3.10+, `uv` и PostgreSQL. Создайте базу и отдельного пользователя, затем запустите
@@ -118,6 +130,11 @@ Compose ждёт PostgreSQL, выполняет миграции отдельн�
 и подтвердить просмотр кнопкой в уроке.
 
 ## Проверки
+
+Учебный набор без PostgreSQL: 42 юнит-теста backend, 6 HTTP-тестов и 10 тестов frontend.
+Команды приведены в [карте тестов](docs/refactoring/testing.md).
+Результаты автоматических проверок доступны в [GitHub Actions](https://github.com/wxnlw/mybusiness-refactoring/actions/workflows/checks.yml).
+Для frontend и встроенных тестов используйте Node.js 24.
 
 Создайте отдельную тестовую базу PostgreSQL. Из `backend/` запустите:
 
