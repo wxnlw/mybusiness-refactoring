@@ -6,9 +6,10 @@
 
 ### Исправление 1
 
-**Коммит** `8a98928912ffa36435fbd8532f17512c8782897e` в локальной истории.
+**Коммит** [8a98928](https://github.com/wxnlw/mybusiness-refactoring/commit/8a98928912ffa36435fbd8532f17512c8782897e)
 
-**До рефакторинга**
+<details>
+<summary>До рефакторинга</summary>
 
 ```python
 async def submit_task(
@@ -87,6 +88,8 @@ async def submit_task(
     return submission
 ```
 
+</details>
+
 **Что не так**
 
 В одном обработчике сосредоточены проверка повторной отправки, расчёт номера, сохранение записи и сброс черновика. Из-за этого трудно проследить, на каком этапе обновляется задача.
@@ -95,7 +98,8 @@ async def submit_task(
 
 Со слов студента: «История появления этих участков мне неизвестна».
 
-**После рефакторинга**
+<details>
+<summary>После рефакторинга</summary>
 
 ```python
 async def _next_submission_number(db: AsyncSession, task_id: UUID) -> int:
@@ -177,6 +181,8 @@ async def submit_task(
     return submission
 ```
 
+</details>
+
 **Приём рефакторинга**
 
 Извлечение метода.
@@ -185,15 +191,21 @@ async def submit_task(
 
 Расчёт номера зависит от идентификатора задачи, а сброс черновика оперирует его полями и метками времени. Это два самостоятельных шага. Их вызовы идут в прежнем порядке, как и запросы и `flush()`.
 
+**Тестирование**
+
+Проверены повторная отправка с тем же ключом и с изменённым текстом, допустимые действия с вложением, нумерация, очистка черновика и сохранение более новых меток. Мок базы подтверждает отсутствие повторной записи. Набор [`test_accompaniment_submission.py`](https://github.com/wxnlw/mybusiness-refactoring/blob/main/backend/unit_tests/test_accompaniment_submission.py). [Коммит с тестами](https://github.com/wxnlw/mybusiness-refactoring/commit/739f7da2a86d5f7bed63c3fbf0298bc96d20e0e2).
+
+
 ---
 
 ## Файл: `backend/app/diagnostic/worker.py`
 
 ### Исправление 2
 
-**Коммит** `81b8ded1973ba2eda164d4b012bf28fd043dd28f` в локальной истории.
+**Коммит** [81b8ded](https://github.com/wxnlw/mybusiness-refactoring/commit/81b8ded1973ba2eda164d4b012bf28fd043dd28f)
 
-**До рефакторинга**
+<details>
+<summary>До рефакторинга</summary>
 
 ```python
 async def process_diagnostic(
@@ -266,6 +278,8 @@ async def process_diagnostic(
     return True
 ```
 
+</details>
+
 **Что не так**
 
 Метод захватывает задание, получает оценку, обрабатывает ошибки, записывает результат и начисляет зачёты. Логика SQL отвлекает от проверки актуальности фонового задания.
@@ -274,7 +288,8 @@ async def process_diagnostic(
 
 Со слов студента: «История появления этих участков мне неизвестна».
 
-**После рефакторинга**
+<details>
+<summary>После рефакторинга</summary>
 
 ```python
 async def process_diagnostic(
@@ -353,6 +368,8 @@ async def _save_diagnostic_result(
             )
 ```
 
+</details>
+
 **Приём рефакторинга**
 
 Извлечение метода.
@@ -361,15 +378,21 @@ async def _save_diagnostic_result(
 
 Запись результата и начисление зачётов относятся к одному этапу. Он остался внутри прежней транзакции. Вызов AI и обработка ошибок сохранили свои места.
 
+**Тестирование**
+
+Проверены истёкший и действующий срок захвата, успешное сохранение оценки с зачётами, сбой AI, отмена и устаревший результат. Набор [`test_diagnostic_worker.py`](https://github.com/wxnlw/mybusiness-refactoring/blob/main/backend/unit_tests/test_diagnostic_worker.py). [Коммит с тестами](https://github.com/wxnlw/mybusiness-refactoring/commit/739f7da2a86d5f7bed63c3fbf0298bc96d20e0e2).
+
+
 ---
 
 ## Файл: `frontend/src/pages/TrackLessonPage/TrackLessonPage.tsx`
 
 ### Исправление 3
 
-**Коммит** `75a35240e84a974ceceff969bb9f142c52f4dd38` в локальной истории.
+**Коммит** [75a3524](https://github.com/wxnlw/mybusiness-refactoring/commit/75a35240e84a974ceceff969bb9f142c52f4dd38)
 
-**До рефакторинга**
+<details>
+<summary>До рефакторинга</summary>
 
 ```tsx
           {written && (
@@ -422,6 +445,8 @@ async def _save_diagnostic_result(
           )}
 ```
 
+</details>
+
 **Что не так**
 
 Компонент урока одновременно ведёт автосохранение и проверку и описывает разметку всех способов ввода. Из-за этого правки интерфейса перемешаны с логикой запросов.
@@ -430,7 +455,8 @@ async def _save_diagnostic_result(
 
 Со слов студента: «История появления этих участков мне неизвестна».
 
-**После рефакторинга**
+<details>
+<summary>После рефакторинга</summary>
 
 ```tsx
           <LessonAnswerFields
@@ -507,6 +533,8 @@ export default function LessonAnswerFields({ step, answer, disabled, onAnswerCha
 }
 ```
 
+</details>
+
 **Приём рефакторинга**
 
 Извлечение метода.
@@ -514,3 +542,21 @@ export default function LessonAnswerFields({ step, answer, disabled, onAnswerCha
 **Почему выбран приём**
 
 Отрисовка полей получает текущий ответ и передаёт изменения через callback. В дочерний компонент перенесены текстовый ответ, выбор варианта и сопоставление. Порядок действий при автосохранении остался в карточке урока.
+
+**Проверка**
+
+Полная сборка frontend (`npm run build`) завершена после отдельного исправления пропущенного `project_audience`. Проверены TypeScript и production-сборка Vite. Сам рефакторинг полей ответа не менял правила ввода и вызов автосохранения.
+
+[Диаграммы классов и схемы до и после](https://github.com/wxnlw/mybusiness-refactoring/blob/main/docs/refactoring/diagrams.md)
+
+### Как запустить юнит-тесты
+
+```powershell
+cd backend
+uv run --locked python -m unittest discover -s unit_tests -v
+```
+
+27 тестов сопровождения и диагностики, а также 15 тестов подбора наставника прошли на исходном коммите `34cf693` и итоговом коде с настоящими зависимостями из `uv.lock`. Внешние границы заменяют сами тесты. Подмены SDK ради запуска не использовались.
+
+
+[Карта тестовых приёмов и команды](https://github.com/wxnlw/mybusiness-refactoring/blob/main/docs/refactoring/testing.md) · [Классы до и после](https://github.com/wxnlw/mybusiness-refactoring/blob/main/docs/refactoring/class-comparison.md).
