@@ -1,5 +1,6 @@
 import CustomSelect from "../../components/CustomSelect/CustomSelect"
 import type { LearningAnswer, LearningStep } from "../../api/learning"
+import { selectMatchingAnswer } from "../../learning/matchingAnswer"
 import styles from "./TrackLessonPage.module.css"
 
 export default function LessonAnswerFields({ step, answer, disabled, onAnswerChange }: {
@@ -51,10 +52,7 @@ export default function LessonAnswerFields({ step, answer, disabled, onAnswerCha
               }
               disabled={disabled}
               onChange={(value) => {
-                const next = { ...(typeof answer === "object" ? answer : {}) }
-                for (const key of Object.keys(next)) if (next[key] === value) delete next[key]
-                next[item.id] = value
-                onAnswerChange(next)
+                onAnswerChange(selectMatchingAnswer(answer, item.id, value))
               }}
             />
           ))}
