@@ -179,21 +179,18 @@ async def download_attachment(attachment_id: UUID, actor: ActorDep, db: Database
         draft = await db.scalar(
             select(TaskDraft).where(TaskDraft.attachment_id == attachment_id).limit(1)
         )
-        task_id = (
-            submission.task_id
-            if submission is not None
-            else draft.task_id
-            if draft is not None
-            else None
-        )
+        if submission is not None:
+            task_id = submission.task_id
+        elif draft is not None:
+            task_id = draft.task_id
+        else:
+            raise api_error(404, "ATTACHMENT_NOT_FOUND", "Файл не найден")
         if task_id is None:
             raise api_error(404, "ATTACHMENT_NOT_FOUND", "Файл не найден")
         item = await service.get_task(db, task_id)
         project = await service.task_project(db, item)
         await service.get_project(db, actor, project.id)
-        if actor.role == "teacher" and submission is None:
-            raise api_error(404, "ATTACHMENT_NOT_FOUND", "Файл не найден")
-        if draft is not None and submission is None and actor.role != "student":
+        if submission is None and actor.role != "student":
             raise api_error(404, "ATTACHMENT_NOT_FOUND", "Файл не найден")
         path = service.file_path(attachment)
         filename, content_type = attachment.filename, attachment.content_type
