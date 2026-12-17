@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.audience import AUDIENCE_TYPE, AUDIENCE_VALUES, Audience
 from app.database import Base
+from app.errors import api_error
 
 
 class Project(Base):
@@ -30,3 +31,16 @@ class Project(Base):
     questionnaire_version: Mapped[int] = mapped_column(default=1, server_default="1")
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     saved_at_ms: Mapped[int | None] = mapped_column(BigInteger)
+
+    def apply_questionnaire(self, fields: dict) -> None:
+        changes = {name: value for name, value in fields.items() if getattr(self, name) != value}
+        if self.mentor_id is not None and "project_audience" in changes:
+            raise api_error(
+                409,
+                "PROJECT_AUDIENCE_LOCKED",
+                "Аудиторию проекта нельзя изменить после начала работы с наставником.",
+            )
+        for name, value in changes.items():
+            setattr(self, name, value)
+        if changes:
+            self.questionnaire_version += 1

@@ -84,17 +84,7 @@ async def as_output(db: AsyncSession, project: Project) -> ProjectOut:
 
 def update(project: Project, questionnaire: Questionnaire) -> None:
     fields = questionnaire.model_dump(exclude_unset=True, exclude={"saved_at_ms"})
-    changes = {name: value for name, value in fields.items() if getattr(project, name) != value}
-    if project.mentor_id is not None and "project_audience" in changes:
-        raise api_error(
-            409,
-            "PROJECT_AUDIENCE_LOCKED",
-            "Аудиторию проекта нельзя изменить после начала работы с наставником.",
-        )
-    for name, value in changes.items():
-        setattr(project, name, value)
-    if changes:
-        project.questionnaire_version += 1
+    project.apply_questionnaire(fields)
 
 
 async def ensure_first_project(
