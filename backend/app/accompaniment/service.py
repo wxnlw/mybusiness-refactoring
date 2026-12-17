@@ -263,21 +263,14 @@ async def replace_draft(
     if file_action != "replace" and upload is not None:
         raise api_error(422, "UNEXPECTED_FILE", "Для нового файла используйте replace")
     # У текста и вложения независимые изменения, даже если их запросы меняются местами.
-    file_is_current = saved_at_ms is None or draft.file_saved_at_ms is None or saved_at_ms > draft.file_saved_at_ms
-    if file_action != "keep" and file_is_current:
+    if file_action != "keep" and draft.accepts_file_update(saved_at_ms):
         if file_action == "replace":
-            draft.attachment_id = await _store_replacement(db, upload)
+            attachment_id = await _store_replacement(db, upload)
         else:
-            draft.attachment_id = None
-        if saved_at_ms is not None:
-            draft.file_saved_at_ms = saved_at_ms
-        draft.updated_at = datetime.now(timezone.utc)
-    text_is_current = saved_at_ms is None or draft.saved_at_ms is None or saved_at_ms > draft.saved_at_ms
-    if text_value is not None and text_is_current:
-        draft.text = text_value
-        if saved_at_ms is not None:
-            draft.saved_at_ms = saved_at_ms
-        draft.updated_at = datetime.now(timezone.utc)
+            attachment_id = None
+        draft.update_attachment(attachment_id, saved_at_ms, datetime.now(timezone.utc))
+    if text_value is not None:
+        draft.update_text(text_value, saved_at_ms, datetime.now(timezone.utc))
     await db.flush()
     return draft
 
@@ -295,12 +288,9 @@ def _clear_submitted_draft(
     if draft is None:
         draft = TaskDraft(task_id=task_id, text="", updated_at=datetime.now(timezone.utc))
         db.add(draft)
-    draft.text = ""
-    draft.attachment_id = None
-    draft.updated_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
     clock = saved_at_ms or time_ns() // 1_000_000
-    draft.saved_at_ms = max(draft.saved_at_ms or 0, clock)
-    draft.file_saved_at_ms = max(draft.file_saved_at_ms or 0, clock)
+    draft.clear_after_submission(clock, now)
 
 
 async def submit_task(
@@ -396,9 +386,9 @@ async def decide_submission(
             )
             db.add(draft)
         else:
-            draft.text = submission.text
-            draft.attachment_id = submission.attachment_id
-            draft.updated_at = datetime.now(timezone.utc)
+            draft.restore_submission(
+                submission.text, submission.attachment_id, datetime.now(timezone.utc)
+            )
     submission.decided_at = datetime.now(timezone.utc)
     await db.flush()
     count = int(

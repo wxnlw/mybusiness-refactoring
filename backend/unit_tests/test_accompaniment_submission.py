@@ -15,7 +15,7 @@ from app.accompaniment.models import TaskDraft, TaskSubmission
 class SubmitTaskTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.task = SimpleNamespace(id=uuid4(), status="todo", current_submission_id=None)
-        self.draft = SimpleNamespace(
+        self.draft = TaskDraft(
             task_id=self.task.id,
             text="Saved draft",
             attachment_id=uuid4(),
@@ -210,6 +210,15 @@ class SubmitTaskTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(service, "time_ns", return_value=9_500_000_000):
             await self.submit(db)
+
+        self.assertEqual(self.draft.saved_at_ms, 9500)
+        self.assertEqual(self.draft.file_saved_at_ms, 9500)
+
+    async def test_zero_client_timestamp_uses_server_clock(self):
+        db = self.database(draft=self.draft)
+
+        with patch.object(service, "time_ns", return_value=9_500_000_000):
+            await self.submit(db, saved_at_ms=0)
 
         self.assertEqual(self.draft.saved_at_ms, 9500)
         self.assertEqual(self.draft.file_saved_at_ms, 9500)
