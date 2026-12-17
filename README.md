@@ -131,8 +131,9 @@ Compose ждёт PostgreSQL, выполняет миграции отдельн�
 
 ## Проверки
 
-Учебный набор без PostgreSQL: 42 юнит-теста backend, 6 HTTP-тестов и 10 тестов frontend.
-Команды приведены в [карте тестов](docs/refactoring/testing.md).
+Учебный набор без PostgreSQL: 156 юнит-тестов backend, 6 HTTP-тестов и 86 тестов frontend.
+Разбор 15 дополнительных исправлений находится в [каталоге рефакторинга](docs/refactoring/additional-refactoring.md).
+Команды приведены в [карте тестов](docs/refactoring/additional-testing.md).
 Результаты автоматических проверок доступны в [GitHub Actions](https://github.com/wxnlw/mybusiness-refactoring/actions/workflows/checks.yml).
 Для frontend и встроенных тестов используйте Node.js 24.
 
