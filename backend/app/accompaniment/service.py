@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
-from pathlib import Path
 from time import time_ns
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,13 +12,17 @@ from app.accompaniment.models import (
     TaskDraft,
     TaskSubmission,
 )
+from app.accompaniment.storage import AttachmentStorage
 from app.accompaniment.templates import TASKS_BY_AUDIENCE
 from app.audience import Audience
 from app.auth.schemas import Actor
-from app.config import get_settings
 from app.errors import api_error
 from app.mentors.models import Mentor
 from app.projects.models import Project
+
+_storage = AttachmentStorage()
+write_upload = _storage.write_upload
+file_path = _storage.file_path
 
 
 async def create_plan(
@@ -194,49 +197,6 @@ async def plan_out(db: AsyncSession, project_id: UUID, *, owner: bool):
         "accepted_count": accepted,
         "plan_completed": accepted == 5,
     }
-
-
-async def write_upload(db: AsyncSession, upload, *, max_bytes: int = 10 * 1024 * 1024):
-    if upload is None:
-        return None
-    suffix = Path(upload.filename or "").suffix.lower()
-    types = {
-        ".pdf": ("application/pdf", b"%PDF-"),
-        ".jpg": ("image/jpeg", b"\xff\xd8\xff"),
-        ".jpeg": ("image/jpeg", b"\xff\xd8\xff"),
-        ".png": ("image/png", b"\x89PNG\r\n\x1a\n"),
-    }
-    if suffix not in types:
-        raise api_error(422, "INVALID_ATTACHMENT_TYPE", "Разрешены только PDF, JPG и PNG")
-    content = await upload.read(max_bytes + 1)
-    if not content or len(content) > max_bytes or not content.startswith(types[suffix][1]):
-        raise api_error(
-            422, "INVALID_ATTACHMENT", "Файл пуст, превышает 10 МБ или имеет неверный формат"
-        )
-    identifier = uuid4()
-    storage_key = identifier.hex
-    root = Path(get_settings().private_upload_dir).resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    (root / storage_key).write_bytes(content)
-    attachment = AccompanimentAttachment(
-        id=identifier,
-        filename=Path(upload.filename or "attachment").name[:255],
-        content_type=types[suffix][0],
-        size=len(content),
-        storage_key=storage_key,
-        created_at=datetime.now(timezone.utc),
-    )
-    db.add(attachment)
-    await db.flush()
-    return attachment
-
-
-def file_path(attachment: AccompanimentAttachment) -> Path:
-    root = Path(get_settings().private_upload_dir).resolve()
-    path = (root / attachment.storage_key).resolve()
-    if path.parent != root:
-        raise api_error(404, "ATTACHMENT_NOT_FOUND", "Файл не найден")
-    return path
 
 
 async def _store_replacement(db: AsyncSession, upload) -> UUID:
