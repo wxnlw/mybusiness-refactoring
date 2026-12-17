@@ -8,6 +8,7 @@ import { LoadingSkeleton, ResourceError, EmptyState } from "../../components/Asy
 import AiActivity from "../../components/AsyncState/AiActivity"
 import { useToast } from "../../contexts/ToastContext"
 import { ApiError } from "../../api/client"
+import { isQuestionnaireComplete, projectQuestionnaire } from "../../projects/questionnaire"
 import {
   applyToMentor,
   getMentors,
@@ -35,15 +36,7 @@ export default function MentorMatchingPage() {
   // Заявка скрывается сразу и возвращается на своё место при отказе сервера.
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null)
   const updatingApplications = applications.loading || applying || withdrawingId !== null
-  const complete = Boolean(
-    project.data?.title &&
-      project.data.industry &&
-      project.data.stage &&
-      project.data.audience &&
-      project.data.problem &&
-      project.data.solution_benefit &&
-      project.data.mentor_request,
-  )
+  const complete = Boolean(project.data && isQuestionnaireComplete(project.data, false))
   const visibleReasons = recommendations?.visible ? recommendations.reasons : null
   const candidates = useMemo(
     () =>
@@ -58,16 +51,7 @@ export default function MentorMatchingPage() {
     setMatching(true)
     setMatchingError(false)
     try {
-      const result = await getRecommendations(projectId, {
-        title: project.data.title,
-        industry: project.data.industry,
-        stage: project.data.stage,
-        project_audience: project.data.project_audience,
-        audience: project.data.audience,
-        problem: project.data.problem,
-        solution_benefit: project.data.solution_benefit,
-        mentor_request: project.data.mentor_request,
-      })
+      const result = await getRecommendations(projectId, projectQuestionnaire(project.data))
       if (result.recommendations.length) {
         setSelected(null)
         setRecommendations({

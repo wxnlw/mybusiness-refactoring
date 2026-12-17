@@ -11,17 +11,7 @@ import { fetchLearningProgress } from "../../api/learning"
 import styles from "./ProjectBriefPage.module.css"
 import AudienceSelect, { type Audience } from "../../components/AudienceSelect/AudienceSelect"
 import { useApp } from "../../contexts/AppContext"
-
-const blankBrief: Omit<ProjectQuestionnaire, "project_audience"> & { project_audience: Audience } = {
-  title: "",
-  industry: "",
-  stage: "",
-  audience: "",
-  problem: "",
-  solution_benefit: "",
-  mentor_request: "",
-  project_audience: "student",
-}
+import { isQuestionnaireComplete, questionnaireFields, questionnaireForm, type QuestionnaireField } from "../../projects/questionnaire"
 
 // Сохраняет анкету проекта только в полях, которые принимает сервер.
 export default function ProjectBriefPage() {
@@ -36,7 +26,7 @@ export default function ProjectBriefPage() {
     fetchLearningProgress(signal, profileAudience),
   )
   // Поля анкеты редактируются локально до сохранения очередного снимка.
-  const [form, setForm] = useState<ProjectQuestionnaire>({ ...blankBrief, project_audience: profileAudience })
+  const [form, setForm] = useState<ProjectQuestionnaire>(() => questionnaireForm(profileAudience))
   const [busy, setBusy] = useState(false)
   // Сохраняет ID, если создание прошло, а обновление анкеты завершилось ошибкой.
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null)
@@ -46,16 +36,7 @@ export default function ProjectBriefPage() {
 
   useEffect(() => {
     if (!project.data) return
-    setForm({
-      title: project.data.title ?? "",
-      industry: project.data.industry ?? "",
-      stage: project.data.stage ?? "",
-      audience: project.data.audience ?? "",
-      problem: project.data.problem ?? "",
-      solution_benefit: project.data.solution_benefit ?? "",
-      mentor_request: project.data.mentor_request ?? "",
-      project_audience: project.data.project_audience ?? profileAudience,
-    })
+    setForm(questionnaireForm(profileAudience, project.data))
   }, [project.data])
 
   // Создаёт проект перед первым сохранением анкеты.
@@ -100,38 +81,8 @@ export default function ProjectBriefPage() {
     }
   }
 
-  const fields: Array<{
-    key: keyof ProjectQuestionnaire
-    label: string
-    multiline?: boolean
-    placeholder: string
-  }> = [
-    { key: "title", label: "Название проекта", placeholder: "Например, Кофе между парами" },
-    { key: "industry", label: "Отрасль", placeholder: "Например, образование" },
-    { key: "stage", label: "Стадия проекта", placeholder: "Идея, проверка, первые продажи" },
-    {
-      key: "audience",
-      label: "Целевая аудитория",
-      placeholder: "Для кого ваш продукт или услуга?",
-      multiline: true,
-    },
-    { key: "problem", label: "Проблема", placeholder: "Какую проблему решает проект?", multiline: true },
-    {
-      key: "solution_benefit",
-      label: "Польза решения",
-      placeholder: "Какую пользу получит аудитория?",
-      multiline: true,
-    },
-    {
-      key: "mentor_request",
-      label: "Запрос наставнику",
-      placeholder: "Чем может помочь наставник?",
-      multiline: true,
-    },
-  ]
-
   const canCreate = Boolean(projectId || progress.data?.can_create_project)
-  const canMatch = canCreate && fields.every(({ key }) => Boolean(form[key]?.trim()))
+  const canMatch = canCreate && isQuestionnaireComplete(form, true)
 
   return (
     <div className={styles.page}>
@@ -179,7 +130,7 @@ export default function ProjectBriefPage() {
               onChange={(value) => field("project_audience", value)}
             />
             {isAccompaniment && <div className={styles.infoBanner} role="note">Аудитория проекта закреплена при начале сопровождения и уже не меняется.</div>}
-            {fields.map(({ key, label, multiline, placeholder }) => (
+            {questionnaireFields.map(({ key, label, multiline, placeholder }: QuestionnaireField) => (
               <label key={key} className={styles.field}>
                 <span className={styles.label}>{label}</span>
                 {multiline ? (
