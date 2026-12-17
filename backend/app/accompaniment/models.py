@@ -76,6 +76,41 @@ class TaskDraft(Base):
     saved_at_ms: Mapped[int | None] = mapped_column(BigInteger)
     file_saved_at_ms: Mapped[int | None] = mapped_column(BigInteger)
 
+    @staticmethod
+    def _is_current(incoming: int | None, saved: int | None) -> bool:
+        return incoming is None or saved is None or incoming > saved
+
+    def accepts_file_update(self, saved_at_ms: int | None) -> bool:
+        return self._is_current(saved_at_ms, self.file_saved_at_ms)
+
+    def update_text(self, text: str | None, saved_at_ms: int | None, now: datetime) -> None:
+        if text is not None and self._is_current(saved_at_ms, self.saved_at_ms):
+            self.text = text
+            if saved_at_ms is not None:
+                self.saved_at_ms = saved_at_ms
+            self.updated_at = now
+
+    def update_attachment(
+        self, attachment_id: UUID | None, saved_at_ms: int | None, now: datetime
+    ) -> None:
+        if self.accepts_file_update(saved_at_ms):
+            self.attachment_id = attachment_id
+            if saved_at_ms is not None:
+                self.file_saved_at_ms = saved_at_ms
+            self.updated_at = now
+
+    def clear_after_submission(self, clock: int, now: datetime) -> None:
+        self.text = ""
+        self.attachment_id = None
+        self.updated_at = now
+        self.saved_at_ms = max(self.saved_at_ms or 0, clock)
+        self.file_saved_at_ms = max(self.file_saved_at_ms or 0, clock)
+
+    def restore_submission(self, text: str, attachment_id: UUID | None, now: datetime) -> None:
+        self.text = text
+        self.attachment_id = attachment_id
+        self.updated_at = now
+
 
 class TaskSubmission(Base):
     __tablename__ = "accompaniment_submissions"

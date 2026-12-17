@@ -309,10 +309,7 @@ async def save_decision(
     step: Step,
     decision: CheckDecision,
 ) -> bool:
-    attempt.status = "accepted" if decision.accepted else "rejected"
-    attempt.remarks = decision.remarks
-    attempt.check_id = None
-    attempt.check_deadline = None
+    attempt.record_decision(accepted=decision.accepted, remarks=decision.remarks)
     new_credit = decision.accepted and await db.get(Credit, (attempt.user_id, step.id)) is None
     if new_credit:
         await record_credit(db, attempt.user_id, step, attempt.id)
@@ -423,9 +420,7 @@ async def check_written(
     except CheckUnavailable as exc:
         async with db.begin():
             attempt = await checked_attempt(db, check)
-            attempt.status = "check_unavailable"
-            attempt.check_id = None
-            attempt.check_deadline = None
+            attempt.mark_check_unavailable()
         raise check_unavailable() from exc
 
     async with db.begin():
@@ -434,9 +429,7 @@ async def check_written(
             await require_available(db, check.user_id, step)
         new_credit = await save_decision(db, attempt, step, decision)
         if new_credit and step.type == "final":
-            attempt.prefill_status = "checking"
-            attempt.check_id = check.check_id
-            attempt.check_deadline = utcnow() + CHECK_LEASE
+            attempt.start_prefill(check.check_id, utcnow() + CHECK_LEASE)
             return None
         return await submission_out(db, check.user_id, attempt, step)
 
@@ -465,10 +458,7 @@ async def extract_prefill(
 
     async with db.begin():
         attempt = await checked_attempt(db, check)
-        attempt.prefill_status = "succeeded" if fields is not None else "failed"
-        attempt.project_prefill = fields
-        attempt.check_id = None
-        attempt.check_deadline = None
+        attempt.finish_prefill(fields)
         return await submission_out(db, check.user_id, attempt, step)
 
 
