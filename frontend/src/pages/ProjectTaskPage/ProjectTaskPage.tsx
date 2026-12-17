@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { getProjectPlan } from "../../api/projects"
 import { saveTaskDraft, submitTask, previewTask } from "../../api/accompaniment"
+import { AttachmentEdit, attachmentSignature } from "../../accompaniment/attachmentEdit"
 import useResource from "../../hooks/useResource"
 import useDraftAutosave from "../../hooks/useDraftAutosave"
 import { ApiError, createRequestId, errorMessage } from "../../api/client"
@@ -14,8 +15,6 @@ import CloseIcon from "../../assets/icons/close.svg?react"
 import AlertCircleIcon from "../../assets/icons/alert-circle.svg?react"
 import CheckIcon from "../../assets/icons/check.svg?react"
 import styles from "./ProjectTaskPage.module.css"
-
-type FileEdit = { file: File | null, saved: boolean }
 
 // Задача сопровождения сохраняет изменения ответа по мере ввода.
 export default function ProjectTaskPage() {
@@ -31,7 +30,7 @@ export default function ProjectTaskPage() {
   const task = plan?.tasks.find((item) => item.id === taskId)
   // Уточнения ученика живут в форме, пока готовится явная отправка.
   const [text, setText] = useState<string | null>(null)
-  const [fileEdit, setFileEdit] = useState<FileEdit | null>(null)
+  const [fileEdit, setFileEdit] = useState<AttachmentEdit | null>(null)
   const [remarks, setRemarks] = useState<string[] | null>(null)
   const [pending, setPending] = useState<"submit" | "preview" | null>(null)
   const [checkError, setCheckError] = useState("")
@@ -53,8 +52,8 @@ export default function ProjectTaskPage() {
   const currentTask = task
   const answer = text ?? task.draft_text ?? ""
   const file = fileEdit?.file
-  const filename = fileEdit ? file?.name : task.draft_attachment?.filename
-  const signature = `${answer}\u0000${fileEdit ? (file ? `${file.name}:${file.size}:${file.lastModified}` : "remove") : "keep"}`
+  const filename = fileEdit ? fileEdit.displayName() : task.draft_attachment?.filename
+  const signature = attachmentSignature(answer, fileEdit)
   const allowed = new Set(task.allowed_actions)
   const editable = allowed.has("save_draft") || allowed.has("submit")
   const revising = task.status === "revision_requested"
@@ -63,11 +62,11 @@ export default function ProjectTaskPage() {
   // Отправляет только вложение. Автосохранение текста не повторяет загрузку файла.
   async function editFile(nextFile: File | null) {
     const previousEdit = fileEdit
-    const edit = { file: nextFile, saved: false }
+    const edit = nextFile ? AttachmentEdit.replace(nextFile) : AttachmentEdit.remove()
     setFileEdit(edit)
     try {
       await saveTaskDraft(currentTask.id, null, nextFile ? "replace" : "remove", Date.now(), nextFile ?? undefined)
-      setFileEdit((current) => current === edit ? { ...edit, saved: true } : current)
+      setFileEdit((current) => current === edit ? edit.markSaved() : current)
       if (!nextFile) showToast({ message: "Файл удалён", type: "neutral" })
     } catch (error) {
       // Выбранный файл ещё можно передать при отправке всей работы.
@@ -92,8 +91,8 @@ export default function ProjectTaskPage() {
         if (!requestKey.current || requestKey.current.signature !== signature) {
           requestKey.current = { signature, key: createRequestId() }
         }
-        const action = !fileEdit || fileEdit.saved ? "keep" : file ? "replace" : "remove"
-        await submitTask(currentTask.id, answer, requestKey.current.key, action, action === "replace" ? file ?? undefined : undefined)
+        const submission = fileEdit?.submissionAction() ?? { action: "keep" as const, file: undefined }
+        await submitTask(currentTask.id, answer, requestKey.current.key, submission.action, submission.file)
         autosave.cancel()
         requestKey.current = null
         showToast({ message: "Работа отправлена наставнику", type: "success" })
