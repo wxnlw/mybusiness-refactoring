@@ -19,6 +19,7 @@ from app.learning.assessment import (
     conflict,
     validate_answer,
 )
+from app.learning.check_context import SubmissionCheck
 from app.learning.models import Attempt, Credit, Draft, Step, Track, TrackPosition
 from app.learning.progress import finish_if_ready, get_progress, get_route
 from app.learning.schemas import (
@@ -363,22 +364,21 @@ async def submit(
         check_id = attempt.check_id
         attempt_id = attempt.id
 
+    check = SubmissionCheck(user_id=user_id, attempt_id=attempt_id, check_id=check_id)
     if not extracting:
-        decision = await check_written(db, ai, attempt_id, check_id, user_id, step, data)
+        decision = await check_written(db, ai, check, step, data)
         if decision is not None:
             return decision
-    return await extract_prefill(db, ai, attempt_id, check_id, user_id, step, data)
+    return await extract_prefill(db, ai, check, step, data)
 
 
 async def checked_attempt(
     db: AsyncSession,
-    user_id: UUID,
-    attempt_id: UUID,
-    check_id: UUID,
+    check: SubmissionCheck,
 ) -> Attempt:
-    await lock_user(db, user_id)
-    attempt = await db.get(Attempt, attempt_id, populate_existing=True)
-    if attempt is None or attempt.check_id != check_id:
+    await lock_user(db, check.user_id)
+    attempt = await db.get(Attempt, check.attempt_id, populate_existing=True)
+    if attempt is None or attempt.check_id != check.check_id:
         raise conflict("STALE_CHECK", "Проверка уже заменена другим запросом")
     return attempt
 
@@ -398,9 +398,7 @@ async def learning_context(db: AsyncSession, step: Step) -> dict:
 async def check_written(
     db: AsyncSession,
     ai: DeepSeekClient,
-    attempt_id: UUID,
-    check_id: UUID,
-    user_id: UUID,
+    check: SubmissionCheck,
     step: Step,
     data: SubmissionIn,
 ) -> SubmissionOut | None:
@@ -424,31 +422,29 @@ async def check_written(
         )
     except CheckUnavailable as exc:
         async with db.begin():
-            attempt = await checked_attempt(db, user_id, attempt_id, check_id)
+            attempt = await checked_attempt(db, check)
             attempt.status = "check_unavailable"
             attempt.check_id = None
             attempt.check_deadline = None
         raise check_unavailable() from exc
 
     async with db.begin():
-        attempt = await checked_attempt(db, user_id, attempt_id, check_id)
+        attempt = await checked_attempt(db, check)
         if decision.accepted:
-            await require_available(db, user_id, step)
+            await require_available(db, check.user_id, step)
         new_credit = await save_decision(db, attempt, step, decision)
         if new_credit and step.type == "final":
             attempt.prefill_status = "checking"
-            attempt.check_id = check_id
+            attempt.check_id = check.check_id
             attempt.check_deadline = utcnow() + CHECK_LEASE
             return None
-        return await submission_out(db, user_id, attempt, step)
+        return await submission_out(db, check.user_id, attempt, step)
 
 
 async def extract_prefill(
     db: AsyncSession,
     ai: DeepSeekClient,
-    attempt_id: UUID,
-    check_id: UUID,
-    user_id: UUID,
+    check: SubmissionCheck,
     step: Step,
     data: SubmissionIn,
 ) -> SubmissionOut:
@@ -468,12 +464,12 @@ async def extract_prefill(
         pass
 
     async with db.begin():
-        attempt = await checked_attempt(db, user_id, attempt_id, check_id)
+        attempt = await checked_attempt(db, check)
         attempt.prefill_status = "succeeded" if fields is not None else "failed"
         attempt.project_prefill = fields
         attempt.check_id = None
         attempt.check_deadline = None
-        return await submission_out(db, user_id, attempt, step)
+        return await submission_out(db, check.user_id, attempt, step)
 
 
 async def help_with_step(db: AsyncSession, ai: DeepSeekClient, step_id: str, data: HelpIn) -> Hint:
