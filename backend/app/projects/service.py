@@ -1,5 +1,4 @@
 import json
-import re
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -24,12 +23,6 @@ QUESTIONNAIRE_FIELDS = (
     "title", "industry", "stage", "project_audience", "audience", "problem",
     "solution_benefit", "mentor_request"
 )
-
-INDUSTRY_MATCH_SCORE = 8
-STAGE_MATCH_SCORE = 6
-AUDIENCE_MATCH_SCORE = 4
-MIN_REQUEST_TERM_LENGTH = 4
-MAX_REQUEST_MATCH_SCORE = 6
 
 
 def missing() -> HTTPException:
@@ -224,7 +217,7 @@ async def recommend(
         active = list(await db.scalars(select(Mentor).where(Mentor.active).order_by(Mentor.id)))
         active.sort(
             key=lambda mentor: (
-                -mentor_match_score(mentor, questionnaire),
+                -mentor.match_score(questionnaire),
                 mentor.name.casefold(),
                 str(mentor.id),
             )
@@ -256,44 +249,3 @@ def mentor_profile(mentor: Mentor) -> dict:
     for name in ("name", "headline", "industry_codes", "project_stage_codes", "help_topics"):
         result[name] = getattr(mentor, name, None)
     return result
-
-
-def mentor_match_score(mentor: Mentor, project: dict) -> int:
-    """Put mentors with relevant project experience first for AI and demo ranking."""
-    score = 0
-    if project.get("industry") in (mentor.industry_codes or []):
-        score += INDUSTRY_MATCH_SCORE
-    if project.get("stage") in (mentor.project_stage_codes or []):
-        score += STAGE_MATCH_SCORE
-
-    category = project.get("project_audience")
-    if isinstance(category, Audience):
-        category = category.value
-    category_terms = {
-        Audience.STUDENT.value: (
-            "student", "education", "campus", "university", "студент", "обуч"
-        ),
-        Audience.SELF_EMPLOYED.value: (
-            "self-employed", "freelance", "services", "мастер", "услуг", "фриланс"
-        ),
-        Audience.STARTUP.value: (
-            "startup", "mvp", "product", "продукт", "стартап", "технолог"
-        ),
-    }
-    profile_text = " ".join(
-        [mentor.headline or "", mentor.about or "", *(mentor.help_topics or [])]
-    ).casefold()
-    if any(term in profile_text for term in category_terms.get(category, ())):
-        score += AUDIENCE_MATCH_SCORE
-
-    request_text = " ".join(
-        str(project.get(field) or "")
-        for field in ("mentor_request", "problem", "solution_benefit")
-    ).casefold()
-    request_terms = {
-        term for term in re.findall(r"[\w-]+", request_text)
-        if len(term) >= MIN_REQUEST_TERM_LENGTH
-    }
-    expertise_text = " ".join([mentor.headline or "", *(mentor.help_topics or [])]).casefold()
-    score += min(MAX_REQUEST_MATCH_SCORE, sum(term in expertise_text for term in request_terms))
-    return score
