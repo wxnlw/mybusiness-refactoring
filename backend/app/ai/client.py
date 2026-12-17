@@ -1,5 +1,4 @@
 import asyncio
-import json
 import logging
 import math
 import random
@@ -11,6 +10,7 @@ from typing import TypeVar
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
+from app.ai.demo import DemoResponder
 from app.config import get_settings
 
 Result = TypeVar("Result", bound=BaseModel)
@@ -44,7 +44,7 @@ class DeepSeekClient:
     async def complete(self, instructions: str, data: str, result_type: type[Result]) -> Result:
         if self.client is None:
             if self.settings.local_demo_mode:
-                return self._demo_result(data, result_type)
+                return DemoResponder.respond(data, result_type)
             raise CheckUnavailable("DeepSeek credentials are missing")
         retry_count = self.settings.deepseek_max_retries
         request_timeout = self.settings.deepseek_timeout_seconds
@@ -137,45 +137,6 @@ class DeepSeekClient:
                     return max(seconds, 0)
         backoff = min(0.5 * (2**attempt), _MAX_RETRY_DELAY_SECONDS)
         return random.uniform(backoff * 0.5, backoff)
-
-    @staticmethod
-    def _demo_result(data: str, result_type: type[Result]) -> Result:
-        """Return predictable, schema-valid feedback for a local walkthrough."""
-        payload = json.loads(data)
-        values = {}
-        if result_type.__name__ == "FreeScores":
-            values["scores"] = {item["id"]: bool(str(item["answer"]).strip()) for item in payload}
-        elif result_type.__name__ == "CheckDecision":
-            answer = str(payload.get("answer", "")).strip()
-            values = {
-                "accepted": len(answer) >= 20,
-                "remarks": []
-                if len(answer) >= 20
-                else ["Добавьте конкретику и поясните, что именно вы проверили."],
-            }
-        elif result_type.__name__ == "Hint":
-            values["hint"] = "Уточните, кто столкнулся с проблемой и какой факт поможет её проверить."
-        elif result_type.__name__ == "Recommendations":
-            mentors = payload.get("mentors", [])
-            values["recommendations"] = [
-                {
-                    "mentor_id": item["mentor_id"],
-                    "reason": "Профиль наставника подходит для обсуждения аудитории и первых проверок.",
-                }
-                for item in mentors[:3]
-            ]
-        elif result_type.__name__ == "ProjectPrefill":
-            answer = str(payload.get("answer", ""))
-            values = {
-                "title": "Идея из итогового задания",
-                "industry": None,
-                "stage": None,
-                "audience": answer[:200] or None,
-                "problem": None,
-                "solution_benefit": None,
-                "mentor_request": None,
-            }
-        return result_type.model_validate(values)
 
     async def close(self) -> None:
         if self.client is not None:
