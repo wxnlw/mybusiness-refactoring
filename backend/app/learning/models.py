@@ -98,6 +98,29 @@ class Attempt(Base):
     prefill_status: Mapped[str | None] = mapped_column(String(16))
     project_prefill: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
+    def clear_check(self) -> None:
+        self.check_id = None
+        self.check_deadline = None
+
+    def record_decision(self, *, accepted: bool, remarks: list[str]) -> None:
+        self.status = "accepted" if accepted else "rejected"
+        self.remarks = remarks
+        self.clear_check()
+
+    def mark_check_unavailable(self) -> None:
+        self.status = "check_unavailable"
+        self.clear_check()
+
+    def start_prefill(self, check_id: UUID, deadline: datetime) -> None:
+        self.prefill_status = "checking"
+        self.check_id = check_id
+        self.check_deadline = deadline
+
+    def finish_prefill(self, fields: dict | None) -> None:
+        self.prefill_status = "succeeded" if fields is not None else "failed"
+        self.project_prefill = fields
+        self.clear_check()
+
 
 class Credit(Base):
     __tablename__ = "learning_credits"

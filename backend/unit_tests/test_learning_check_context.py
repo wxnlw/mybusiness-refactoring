@@ -10,6 +10,7 @@ from app.ai.client import CheckUnavailable
 from app.learning import service
 from app.learning.assessment import CheckDecision
 from app.learning.check_context import SubmissionCheck
+from app.learning.models import Attempt
 from app.learning.schemas import SubmissionIn
 from app.projects.bootstrap import ProjectPrefill
 
@@ -17,7 +18,7 @@ from app.projects.bootstrap import ProjectPrefill
 class SubmissionCheckTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.check = SubmissionCheck(user_id=uuid4(), attempt_id=uuid4(), check_id=uuid4())
-        self.attempt = SimpleNamespace(
+        self.attempt = Attempt(
             check_id=self.check.check_id, check_deadline=None, status="checking",
             prefill_status=None, project_prefill=None,
         )
