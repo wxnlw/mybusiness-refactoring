@@ -48,25 +48,38 @@ def validate_answer(
     kind: str, options: dict | None, answer: Answer, *, partial: bool = False
 ) -> None:
     if kind == "choice":
-        if (
-            options is None
-            or not isinstance(answer, str)
-            or answer not in {option["id"] for option in options["choices"]}
-        ):
-            raise invalid_answer()
+        validate_choice_answer(options, answer)
     elif kind == "matching":
-        if options is None or not isinstance(answer, dict):
-            raise invalid_answer()
-        left = {option["id"] for option in options["left"]}
-        right = {option["id"] for option in options["right"]}
-        if (
-            not answer.keys() <= left
-            or (not partial and answer.keys() != left)
-            or not set(answer.values()) <= right
-            or len(set(answer.values())) != len(answer)
-        ):
-            raise invalid_answer()
-    elif not isinstance(answer, str) or (not partial and not answer.strip()):
+        validate_matching_answer(options, answer, partial=partial)
+    else:
+        validate_text_answer(answer, partial=partial)
+
+
+def validate_choice_answer(options: dict | None, answer: Answer) -> None:
+    if (
+        options is None
+        or not isinstance(answer, str)
+        or answer not in {option["id"] for option in options["choices"]}
+    ):
+        raise invalid_answer()
+
+
+def validate_matching_answer(options: dict | None, answer: Answer, *, partial: bool) -> None:
+    if options is None or not isinstance(answer, dict):
+        raise invalid_answer()
+    left = {option["id"] for option in options["left"]}
+    right = {option["id"] for option in options["right"]}
+    if (
+        not answer.keys() <= left
+        or (not partial and answer.keys() != left)
+        or not set(answer.values()) <= right
+        or len(set(answer.values())) != len(answer)
+    ):
+        raise invalid_answer()
+
+
+def validate_text_answer(answer: Answer, *, partial: bool) -> None:
+    if not isinstance(answer, str) or (not partial and not answer.strip()):
         raise invalid_answer()
 
 

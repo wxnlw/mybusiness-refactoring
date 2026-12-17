@@ -10,6 +10,7 @@ import { createProject, deleteProject, listProjects } from "../../api/projects"
 import { ApiError } from "../../api/client"
 import { fetchLearningProgress } from "../../api/learning"
 import type { ProjectOut } from "../../api/projects"
+import { projectPresentation } from "../../projects/presentation"
 import styles from "./ProjectsPage.module.css"
 import { useApp } from "../../contexts/AppContext"
 
@@ -65,23 +66,6 @@ export default function ProjectsPage() {
     }
   }
 
-  function openProject(project: ProjectOut) {
-    navigate(
-      project.status === "draft"
-        ? `/projects/${project.id}/brief`
-        : project.status === "waiting_mentor"
-          ? `/projects/${project.id}/mentors`
-          : `/projects/${project.id}`,
-    )
-  }
-
-  function statusLabel(project: ProjectOut) {
-    if (project.status === "draft") return "Черновик"
-    if (project.status === "waiting_mentor") return "Ожидает наставника"
-    if (project.status === "archived") return "В архиве"
-    return "Сопровождение"
-  }
-
   return (
     <div className={styles.page}>
       <div className={styles.stickyTop}>
@@ -108,39 +92,38 @@ export default function ProjectsPage() {
         )}
         {visibleProjects && visibleProjects.length > 0 && (
           <div className={styles.grid}>
-            {visibleProjects.map((project) => (
-              <div key={project.id} className={styles.card}>
-                <div className={styles.cardTopRow}>
-                  <div className={styles.cardTitle}>{project.title || "Новый проект"}</div>
-                  {project.status === "draft" && (
-                    <button
-                      type="button"
-                      className={styles.deleteBtn}
-                      aria-label="Удалить черновик"
-                      onClick={() => setProjectToDelete(project)}
-                    >
-                      <CloseIcon className={styles.deleteIcon} aria-hidden="true" />
-                    </button>
-                  )}
+            {visibleProjects.map((project) => {
+              const view = projectPresentation(project)
+              return (
+                <div key={project.id} className={styles.card}>
+                  <div className={styles.cardTopRow}>
+                    <div className={styles.cardTitle}>{project.title || "Новый проект"}</div>
+                    {project.status === "draft" && (
+                      <button
+                        type="button"
+                        className={styles.deleteBtn}
+                        aria-label="Удалить черновик"
+                        onClick={() => setProjectToDelete(project)}
+                      >
+                        <CloseIcon className={styles.deleteIcon} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <div className={styles.statusPill}>{view.label}</div>
+                  <div className={styles.cardDesc}>
+                    {project.problem || "Заполните анкету проекта, чтобы подобрать наставника."}
+                  </div>
+                  <div className={styles.spacer} />
+                  <div className={styles.divider} />
+                  <div className={styles.detailRow}>
+                    {view.detail}
+                  </div>
+                  <button type="button" className={styles.cardBtn} onClick={() => navigate(view.path)}>
+                    {view.button}
+                  </button>
                 </div>
-                <div className={styles.statusPill}>{statusLabel(project)}</div>
-                <div className={styles.cardDesc}>
-                  {project.problem || "Заполните анкету проекта, чтобы подобрать наставника."}
-                </div>
-                <div className={styles.spacer} />
-                <div className={styles.divider} />
-                <div className={styles.detailRow}>
-                  {project.status === "draft"
-                    ? "Дополнить анкету"
-                    : project.status === "waiting_mentor"
-                      ? "Заявки наставникам"
-                      : "Открыть план проекта"}
-                </div>
-                <button type="button" className={styles.cardBtn} onClick={() => openProject(project)}>
-                  {project.status === "draft" ? "Дополнить анкету" : "Открыть"}
-                </button>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
         {progress.error && (

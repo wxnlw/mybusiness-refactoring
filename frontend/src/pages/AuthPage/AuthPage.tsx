@@ -12,14 +12,8 @@ import { useToast } from "../../contexts/ToastContext"
 import { ApiError, errorMessage } from "../../api/client"
 import styles from "./AuthPage.module.css"
 import AudienceSelect, { type Audience } from "../../components/AudienceSelect/AudienceSelect"
+import { validateAuthForm, type AuthMode, type AuthField, type FieldErrors } from "../../auth/validation"
 
-type AuthMode = "register" | "login"
-type AuthField = "first_name" | "last_name" | "email" | "password"
-type FieldErrors = Partial<Record<AuthField, string>>
-
-const emailPattern =
-  /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/u
-const namePattern = /^[\p{L}\p{M}]+(?:[- '’][\p{L}\p{M}]+)*$/u
 const simplifiedRegistration = import.meta.env.VITE_SIMPLIFIED_REGISTRATION
 
 // Собирает формы входа и регистрации с режимом проверки из сборки.
@@ -40,52 +34,12 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
   const isRegister = mode === "register"
   const canSubmit = !pending
 
-  // Проверяет обязательные поля до отправки запроса.
-  function validate() {
-    const errors: FieldErrors = {}
-    if (isRegister) {
-      const first = firstName.trim()
-      const last = lastName.trim()
-      if (
-        !simplifiedRegistration &&
-        (!first || first.length > 100 || !namePattern.test(first) || !/[\p{L}]/u.test(first))
-      )
-        errors.first_name = "Введите имя: буквы, пробел, дефис или апостроф"
-      if (
-        !simplifiedRegistration &&
-        (!last || last.length > 100 || !namePattern.test(last) || !/[\p{L}]/u.test(last))
-      )
-        errors.last_name = "Введите фамилию: буквы, пробел, дефис или апостроф"
-    }
-    const normalizedEmail = email.trim()
-    const [localPart = "", domain = ""] = normalizedEmail.split("@")
-    if (
-      !normalizedEmail ||
-      normalizedEmail.length > 254 ||
-      (!simplifiedRegistration &&
-        (localPart.length > 64 ||
-          domain.split(".").some((part) => part.length > 63) ||
-          !emailPattern.test(normalizedEmail)))
-    )
-      errors.email = simplifiedRegistration ? "Введите почту" : "Введите корректный адрес почты"
-    const requiresLongPassword = isRegister && !simplifiedRegistration
-    if (
-      !password.trim() ||
-      password.length > 256 ||
-      (requiresLongPassword && (password.length < 8 || !/\p{L}/u.test(password) || !/[0-9]/.test(password)))
-    )
-      errors.password = requiresLongPassword
-        ? "Введите не менее 8 символов, включая букву и цифру"
-        : "Введите пароль длиной не более 256 символов"
-    return errors
-  }
-
   // Отправляет форму серверу и связывает его ошибки с полями.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canSubmit) return
     dismissError.current?.()
-    const errors = validate()
+    const errors = validateAuthForm({ firstName, lastName, email, password }, mode, Boolean(simplifiedRegistration))
     setFieldsError(errors)
     if (Object.keys(errors).length) return
 
