@@ -1,10 +1,20 @@
+import re
 from uuid import UUID, uuid4
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.audience import Audience
 from app.database import Base
+from app.mentors.matching import (
+    AUDIENCE_MATCH_SCORE,
+    CATEGORY_TERMS,
+    INDUSTRY_MATCH_SCORE,
+    MAX_REQUEST_MATCH_SCORE,
+    MIN_REQUEST_TERM_LENGTH,
+    STAGE_MATCH_SCORE,
+)
 
 
 class Mentor(Base):
@@ -31,3 +41,32 @@ class Mentor(Base):
     accepts_demo_applications: Mapped[bool] = mapped_column(Boolean, default=True)
     showcase_login: Mapped[bool] = mapped_column(Boolean, default=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
+
+    def match_score(self, project: dict) -> int:
+        """Score this mentor's relevance to a project for ranking."""
+        score = 0
+        if project.get("industry") in (self.industry_codes or []):
+            score += INDUSTRY_MATCH_SCORE
+        if project.get("stage") in (self.project_stage_codes or []):
+            score += STAGE_MATCH_SCORE
+
+        category = project.get("project_audience")
+        if isinstance(category, Audience):
+            category = category.value
+        profile_text = " ".join(
+            [self.headline or "", self.about or "", *(self.help_topics or [])]
+        ).casefold()
+        if any(term in profile_text for term in CATEGORY_TERMS.get(category, ())):
+            score += AUDIENCE_MATCH_SCORE
+
+        request_text = " ".join(
+            str(project.get(field) or "")
+            for field in ("mentor_request", "problem", "solution_benefit")
+        ).casefold()
+        request_terms = {
+            term for term in re.findall(r"[\w-]+", request_text)
+            if len(term) >= MIN_REQUEST_TERM_LENGTH
+        }
+        expertise_text = " ".join([self.headline or "", *(self.help_topics or [])]).casefold()
+        score += min(MAX_REQUEST_MATCH_SCORE, sum(term in expertise_text for term in request_terms))
+        return score
