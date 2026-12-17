@@ -33,16 +33,10 @@ async def process_diagnostic(
     async with db_factory() as db, db.begin():
         await lock_user(db, user_id)
         attempt = await db.get(Diagnostic, (user_id, version), populate_existing=True)
-        if (
-            attempt is None
-            or attempt.status != "checking"
-            or attempt.check_deadline is None
-            or attempt.check_deadline > utcnow()
-        ):
+        if attempt is None or not attempt.can_claim(utcnow()):
             return False
         check_id = uuid4()
-        attempt.check_id = check_id
-        attempt.check_deadline = utcnow() + timedelta(seconds=CHECK_LEASE_SECONDS)
+        attempt.claim(check_id, utcnow() + timedelta(seconds=CHECK_LEASE_SECONDS))
         answers = dict(attempt.answers)
         questions = await get_questions(db, attempt.version)
 
@@ -72,11 +66,7 @@ async def process_diagnostic(
 async def _save_diagnostic_result(
     db: AsyncSession, attempt: Diagnostic, user_id: UUID, scores: dict[str, int]
 ) -> None:
-    attempt.scores = scores
-    attempt.status = "completed"
-    attempt.check_id = None
-    attempt.check_deadline = None
-    attempt.check_unavailable = False
+    attempt.complete_check(scores)
     await db.flush()
     for track_id, score in scores.items():
         optional_step_ids = await db.scalars(
@@ -110,10 +100,7 @@ async def release_check(
         await lock_user(db, user_id)
         attempt = await db.get(Diagnostic, (user_id, version), populate_existing=True)
         if attempt is not None and attempt.check_id == check_id:
-            attempt.status = "checking" if requeue else "in_progress"
-            attempt.check_id = None
-            attempt.check_deadline = utcnow() if requeue else None
-            attempt.check_unavailable = not requeue
+            attempt.release_check(requeue=requeue, deadline=utcnow() if requeue else None)
 
 
 async def process_pending_once(

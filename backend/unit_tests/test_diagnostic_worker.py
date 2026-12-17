@@ -15,6 +15,7 @@ from uuid import uuid4
 from app.ai.client import CheckUnavailable
 from app.audience import Audience
 from app.diagnostic import worker
+from app.diagnostic.models import Diagnostic
 from app.diagnostic.service import DIAGNOSTIC_VERSIONS
 
 
@@ -69,7 +70,9 @@ class SessionContext:
 
 
 def checking_attempt(*, status="checking", deadline=None, answers=None):
-    return SimpleNamespace(
+    return Diagnostic(
+        user_id=uuid4(),
+        current_question_id="q1",
         status=status,
         check_deadline=deadline,
         check_id=None,

@@ -102,7 +102,7 @@ async def save_draft(
 
 
 def apply_draft(attempt: Diagnostic, questions: list[Question], data: Draft) -> None:
-    if data.saved_at_ms is not None and attempt.saved_at_ms is not None and data.saved_at_ms <= attempt.saved_at_ms:
+    if attempt.is_old_draft(data.saved_at_ms):
         return
     by_id = {question.id: question for question in questions}
     if data.current_question_id not in by_id or not data.answers.keys() <= by_id.keys():
@@ -110,12 +110,7 @@ def apply_draft(attempt: Diagnostic, questions: list[Question], data: Draft) -> 
     for question_id, answer in data.answers.items():
         question = by_id[question_id]
         validate_answer(question.type, question.options, answer, partial=True)
-    attempt.answers = data.answers
-    attempt.current_question_id = data.current_question_id
-    attempt.status = "in_progress"
-    attempt.check_unavailable = False
-    if data.saved_at_ms is not None:
-        attempt.saved_at_ms = data.saved_at_ms
+    attempt.save_draft(data.answers, data.current_question_id, data.saved_at_ms)
 
 
 async def skip(
@@ -128,12 +123,8 @@ async def skip(
         if attempt.status != "completed":
             if data is not None:
                 apply_draft(attempt, questions, data)
-            attempt.status = "skipped"
             clock = data.saved_at_ms if data and data.saved_at_ms is not None else time_ns() // 1_000_000
-            attempt.saved_at_ms = max(attempt.saved_at_ms or 0, clock)
-            attempt.check_id = None
-            attempt.check_deadline = None
-            attempt.check_unavailable = False
+            attempt.skip(clock)
         return response(attempt, questions, audience)
 
 
@@ -142,13 +133,7 @@ async def restart(db: AsyncSession, user_id: UUID, audience: Audience) -> Diagno
         attempt, questions = await editable(db, user_id, audience)
         if attempt.status not in {"completed", "skipped"}:
             raise conflict("DIAGNOSTIC_NOT_RESTARTABLE", "Завершите или пропустите текущую диагностику")
-        attempt.status = "in_progress"
-        attempt.saved_at_ms = max(attempt.saved_at_ms or 0, time_ns() // 1_000_000)
-        attempt.current_question_id = questions[0].id
-        attempt.answers = {}
-        attempt.check_id = None
-        attempt.check_deadline = None
-        attempt.check_unavailable = False
+        attempt.restart(questions[0].id, time_ns() // 1_000_000)
         return response(attempt, questions, audience)
 
 
@@ -168,14 +153,10 @@ async def submit(
             raise invalid_answer()
         for question in questions:
             validate_answer(question.type, question.options, data.answers[question.id])
-        attempt.answers = data.answers
-        attempt.current_question_id = questions[-1].id
-        attempt.status = "checking"
-        attempt.check_unavailable = False
-        attempt.check_id = None
         # Срок сразу наступил: фоновый обработчик подхватит задание после commit.
-        attempt.check_deadline = utcnow()
-        attempt.saved_at_ms = max(attempt.saved_at_ms or 0, data.saved_at_ms or time_ns() // 1_000_000)
+        attempt.queue_check(
+            data.answers, questions[-1].id, utcnow(), data.saved_at_ms or time_ns() // 1_000_000
+        )
         return response(attempt, questions, audience)
 
 
