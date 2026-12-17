@@ -1,29 +1,17 @@
 import { request } from "./client"
-import type { Audience } from "../components/AudienceSelect/AudienceSelect"
+import type { ProjectQuestionnaire } from "../projects/questionnaire"
+export type { ProjectQuestionnaire } from "../projects/questionnaire"
 
 export type ProjectStatus = "draft" | "waiting_mentor" | "accompaniment" | "archived"
 
-export type ProjectOut = {
+export type ProjectOut = ProjectQuestionnaire & {
   id: string
   user_id: string
   mentor_id: string | null
   questionnaire_version: number
   archived_at: string | null
   status: ProjectStatus
-  title: string | null
-  industry: string | null
-  stage: string | null
-  audience: string | null
-  project_audience: Audience
-  problem: string | null
-  solution_benefit: string | null
-  mentor_request: string | null
 }
-
-export type ProjectQuestionnaire = Pick<
-  ProjectOut,
-  "title" | "industry" | "stage" | "project_audience" | "audience" | "problem" | "solution_benefit" | "mentor_request"
->
 
 export type MentorOut = {
   id: string
