@@ -1,29 +1,21 @@
 import asyncio
 import logging
-import math
-import random
 import time
-from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from typing import TypeVar
 
-from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI, OpenAIError
+from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from app.ai.demo import DemoResponder
+from app.ai.errors import CheckUnavailable
+from app.ai.retry import RetryPolicy
 from app.config import get_settings
 
 Result = TypeVar("Result", bound=BaseModel)
 
 
-class CheckUnavailable(Exception):
-    """The provider could not return a usable result."""
-
-
 logger = logging.getLogger(__name__)
-_MAX_TOTAL_SECONDS = 90.0
-_MAX_RETRY_DELAY_SECONDS = 4.0
-_RETRYABLE_ERRORS = (APIConnectionError, APITimeoutError, asyncio.TimeoutError)
 
 
 class DeepSeekClient:
@@ -48,10 +40,7 @@ class DeepSeekClient:
             raise CheckUnavailable("DeepSeek credentials are missing")
         retry_count = self.settings.deepseek_max_retries
         request_timeout = self.settings.deepseek_timeout_seconds
-        deadline = time.monotonic() + min(
-            _MAX_TOTAL_SECONDS,
-            request_timeout * (retry_count + 1) + _MAX_RETRY_DELAY_SECONDS * retry_count,
-        )
+        deadline = time.monotonic() + RetryPolicy.total_timeout(request_timeout, retry_count)
         messages = [
             {
                 "role": "system",
@@ -111,32 +100,8 @@ class DeepSeekClient:
 
         raise CheckUnavailable("DeepSeek request failed")
 
-    @staticmethod
-    def _should_retry(exc: Exception) -> bool:
-        if isinstance(exc, _RETRYABLE_ERRORS + (ValidationError, IndexError)):
-            return True
-        if isinstance(exc, CheckUnavailable):
-            return "incomplete response" in str(exc)
-        return isinstance(exc, APIStatusError) and (
-            exc.status_code in {408, 429} or 500 <= exc.status_code < 600
-        )
-
-    @staticmethod
-    def _retry_delay(exc: Exception, attempt: int) -> float:
-        if isinstance(exc, APIStatusError) and exc.status_code in {429, 503}:
-            retry_after = exc.response.headers.get("retry-after")
-            if retry_after:
-                try:
-                    seconds = float(retry_after)
-                except ValueError:
-                    try:
-                        seconds = parsedate_to_datetime(retry_after).timestamp() - time.time()
-                    except (ValueError, OverflowError):
-                        seconds = math.nan
-                if math.isfinite(seconds):
-                    return max(seconds, 0)
-        backoff = min(0.5 * (2**attempt), _MAX_RETRY_DELAY_SECONDS)
-        return random.uniform(backoff * 0.5, backoff)
+    _should_retry = staticmethod(RetryPolicy.should_retry)
+    _retry_delay = staticmethod(RetryPolicy.retry_delay)
 
     async def close(self) -> None:
         if self.client is not None:
