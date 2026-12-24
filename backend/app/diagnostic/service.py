@@ -161,6 +161,17 @@ async def submit(
 
 
 async def score_answers(ai, questions: list[Question], answers: dict) -> dict[str, int]:
+    scores, free = prepare_diagnostic_scoring(questions, answers)
+    result = await ai.complete(
+        "Оцени каждый свободный ответ по условию и его критериям. Пример показывает допустимую конкретику. "
+        "Засчитывай равноценные самостоятельные ответы. Верни scores с указанными ID и булевыми оценками.",
+        json.dumps(free, ensure_ascii=False),
+        FreeScores,
+    )
+    return merge_free_scores(scores, questions, free, result)
+
+
+def prepare_diagnostic_scoring(questions: list[Question], answers: dict) -> tuple[dict[str, int], list[dict]]:
     scores = dict.fromkeys((question.track_id for question in questions), 0)
     free = []
     for question in questions:
@@ -175,12 +186,12 @@ async def score_answers(ai, questions: list[Question], answers: dict) -> dict[st
             })
         elif answer == question.answer_key:
             scores[question.track_id] += 1
-    result = await ai.complete(
-        "Оцени каждый свободный ответ по условию и его критериям. Пример показывает допустимую конкретику. "
-        "Засчитывай равноценные самостоятельные ответы. Верни scores с указанными ID и булевыми оценками.",
-        json.dumps(free, ensure_ascii=False),
-        FreeScores,
-    )
+    return scores, free
+
+
+def merge_free_scores(
+    scores: dict[str, int], questions: list[Question], free: list[dict], result: FreeScores
+) -> dict[str, int]:
     if result.scores.keys() != {item["id"] for item in free}:
         raise CheckUnavailable("AI вернул неверный набор ID диагностических вопросов")
     for question in questions:

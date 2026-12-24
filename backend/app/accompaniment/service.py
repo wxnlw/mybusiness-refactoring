@@ -148,40 +148,7 @@ async def plan_out(db: AsyncSession, project_id: UUID, *, owner: bool):
         ).all()
     )
     project = await db.get(Project, project_id)
-    data = []
-    for task in tasks:
-        draft = await db.get(TaskDraft, task.id) if owner else None
-        submissions = list(
-            (
-                await db.scalars(
-                    select(TaskSubmission)
-                    .where(TaskSubmission.task_id == task.id)
-                    .order_by(TaskSubmission.number)
-                )
-            ).all()
-        )
-        allowed_actions = []
-        if project.archived_at is None:
-            if owner and task.status in {"todo", "revision_requested"}:
-                allowed_actions = ["save_draft", "preview_check", "submit"]
-            elif not owner and task.status == "submitted":
-                allowed_actions = ["accept", "request_revision"]
-        data.append(
-            {
-                "id": task.id,
-                "position": task.position,
-                "title": task.title,
-                "condition": task.condition,
-                "criteria": task.criteria,
-                "status": task.status,
-                "allowed_actions": allowed_actions,
-                "draft_text": draft.text if draft else None,
-                "draft_attachment": await attachment_out(db, draft.attachment_id)
-                if draft
-                else None,
-                "submissions": [await submission_out(db, submission) for submission in submissions],
-            }
-        )
+    data = [await plan_task_out(db, task, project, owner=owner) for task in tasks]
     mentor = await db.scalar(
         select(Mentor).join(Project, Project.mentor_id == Mentor.id).where(Project.id == project_id)
     )
@@ -196,6 +163,41 @@ async def plan_out(db: AsyncSession, project_id: UUID, *, owner: bool):
         "next_task_id": next_task,
         "accepted_count": accepted,
         "plan_completed": accepted == 5,
+    }
+
+
+async def plan_task_out(
+    db: AsyncSession, task: AccompanimentTask, project: Project, *, owner: bool
+):
+    draft = await db.get(TaskDraft, task.id) if owner else None
+    submissions = list(
+        (
+            await db.scalars(
+                select(TaskSubmission)
+                .where(TaskSubmission.task_id == task.id)
+                .order_by(TaskSubmission.number)
+            )
+        ).all()
+    )
+    allowed_actions = []
+    if project.archived_at is None:
+        if owner and task.status in {"todo", "revision_requested"}:
+            allowed_actions = ["save_draft", "preview_check", "submit"]
+        elif not owner and task.status == "submitted":
+            allowed_actions = ["accept", "request_revision"]
+    return {
+        "id": task.id,
+        "position": task.position,
+        "title": task.title,
+        "condition": task.condition,
+        "criteria": task.criteria,
+        "status": task.status,
+        "allowed_actions": allowed_actions,
+        "draft_text": draft.text if draft else None,
+        "draft_attachment": await attachment_out(db, draft.attachment_id)
+        if draft
+        else None,
+        "submissions": [await submission_out(db, submission) for submission in submissions],
     }
 
 

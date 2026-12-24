@@ -204,13 +204,9 @@ async def recommend(
         update(project, data)
         require_complete(project)
         questionnaire = {name: getattr(project, name) for name in QUESTIONNAIRE_FIELDS}
-        active = list(await db.scalars(select(Mentor).where(Mentor.active).order_by(Mentor.id)))
-        active.sort(
-            key=lambda mentor: (
-                -mentor.match_score(questionnaire),
-                mentor.name.casefold(),
-                str(mentor.id),
-            )
+        active = rank_mentors(
+            list(await db.scalars(select(Mentor).where(Mentor.active).order_by(Mentor.id))),
+            questionnaire,
         )
         profiles = [mentor_profile(mentor) for mentor in active]
 
@@ -226,10 +222,24 @@ async def recommend(
         )
     except CheckUnavailable as exc:
         raise check_unavailable() from exc
-    ids = {mentor.id for mentor in active}
+    return filter_recommendations(result, {mentor.id for mentor in active})
+
+
+def rank_mentors(mentors: list[Mentor], questionnaire: dict) -> list[Mentor]:
+    return sorted(
+        mentors,
+        key=lambda mentor: (
+            -mentor.match_score(questionnaire),
+            mentor.name.casefold(),
+            str(mentor.id),
+        ),
+    )
+
+
+def filter_recommendations(result: Recommendations, mentor_ids: set[UUID]) -> Recommendations:
     filtered = {}
     for item in result.recommendations:
-        if item.mentor_id in ids:
+        if item.mentor_id in mentor_ids:
             filtered.setdefault(item.mentor_id, item)
     return Recommendations(recommendations=list(filtered.values())[:3])
 
