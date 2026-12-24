@@ -21,7 +21,7 @@ from app.learning.assessment import (
 )
 from app.learning.check_context import SubmissionCheck
 from app.learning.models import Attempt, Credit, Draft, Step, Track, TrackPosition
-from app.learning.progress import finish_if_ready, get_progress, get_route
+from app.learning.progress import Route, finish_if_ready, get_progress, get_route
 from app.learning.schemas import (
     AttemptOut,
     CompletionIn,
@@ -77,6 +77,12 @@ async def step_out(db: AsyncSession, user_id: UUID, step: Step) -> StepOut:
         .order_by(Attempt.number.desc())
         .limit(1)
     )
+    return build_step_output(route, step, draft, last_attempt)
+
+
+def build_step_output(
+    route: Route, step: Step, draft: Draft | None, last_attempt: Attempt | None
+) -> StepOut:
     return StepOut(
         **route.summarize(step).model_dump(),
         track_id=step.track_id,
@@ -85,6 +91,13 @@ async def step_out(db: AsyncSession, user_id: UUID, step: Step) -> StepOut:
         options=step.options,
         draft=draft.answer if draft else None,
         last_attempt=attempt_out(last_attempt) if last_attempt else None,
+    )
+
+
+def build_track_detail(route: Route, track: Track) -> TrackDetail:
+    return TrackDetail(
+        **route.track_out(track).model_dump(),
+        steps=[route.summarize(step) for step in route.steps[track.id]],
     )
 
 
@@ -111,10 +124,7 @@ async def track_detail(db: AsyncSession, user_id: UUID, track_id: str) -> TrackD
     if track is None:
         raise api_error(404, "TRACK_NOT_FOUND", "Трек не найден")
     route = await get_route(db, user_id, Audience(track.audience))
-    return TrackDetail(
-        **route.track_out(track).model_dump(),
-        steps=[route.summarize(step) for step in route.steps[track_id]],
-    )
+    return build_track_detail(route, track)
 
 
 async def track_steps(db: AsyncSession, user_id: UUID, track_id: str) -> TrackStepsOut:
@@ -122,10 +132,7 @@ async def track_steps(db: AsyncSession, user_id: UUID, track_id: str) -> TrackSt
     if track is None:
         raise api_error(404, "TRACK_NOT_FOUND", "Трек не найден")
     route = await get_route(db, user_id, Audience(track.audience))
-    track_detail_out = TrackDetail(
-        **route.track_out(track).model_dump(),
-        steps=[route.summarize(step) for step in route.steps[track_id]],
-    )
+    track_detail_out = build_track_detail(route, track)
     steps = route.steps[track_id]
     step_ids = [step.id for step in steps]
     drafts = {
@@ -143,15 +150,7 @@ async def track_steps(db: AsyncSession, user_id: UUID, track_id: str) -> TrackSt
     for attempt in attempts:
         latest_attempts.setdefault(attempt.step_id, attempt)
     lessons = [
-        StepOut(
-            **route.summarize(step).model_dump(),
-            track_id=step.track_id,
-            blocks=step.blocks,
-            prompt=step.prompt,
-            options=step.options,
-            draft=drafts[step.id].answer if step.id in drafts else None,
-            last_attempt=attempt_out(latest_attempts[step.id]) if step.id in latest_attempts else None,
-        )
+        build_step_output(route, step, drafts.get(step.id), latest_attempts.get(step.id))
         for step in steps
     ]
     return TrackStepsOut(track=track_detail_out, lessons=lessons)
