@@ -2,6 +2,25 @@
 
 Исходная версия проекта: [34cf693](https://github.com/wxnlw/mybusiness-refactoring/commit/34cf693). Каталог содержит 31 изменение, сгруппированное под десятью названиями запахов. Для контекстных случаев указаны границы классификации. Первые шесть приведены ниже, ещё 15 разобраны в [дополнительных изменениях](additional-refactoring.md), а следующие десять в [продолжении рефакторинга](next-refactoring.md).
 
+## Разделы по запахам
+
+Номер раздела указан в начале названия Issue. Системные номера GitHub сохранены.
+
+| Раздел | Issue |
+|---|---|
+| [1. Длинный метод](https://github.com/wxnlw/mybusiness-refactoring/issues/11) | #11 |
+| [2. Дублирование кода](https://github.com/wxnlw/mybusiness-refactoring/issues/12) | #12 |
+| [3. Магические константы](https://github.com/wxnlw/mybusiness-refactoring/issues/3) | #3 |
+| [4. Группы данных](https://github.com/wxnlw/mybusiness-refactoring/issues/4) | #4 |
+| [5. Классы данных](https://github.com/wxnlw/mybusiness-refactoring/issues/5) | #5 |
+| [6. Завистливые функции](https://github.com/wxnlw/mybusiness-refactoring/issues/6) | #6 |
+| [7. Одержимость элементарными типами](https://github.com/wxnlw/mybusiness-refactoring/issues/7) | #7 |
+| [8. Расходящиеся модификации](https://github.com/wxnlw/mybusiness-refactoring/issues/8) | #8 |
+| [9. Стрельба дробью](https://github.com/wxnlw/mybusiness-refactoring/issues/9) | #9 |
+| [10. Условная сложность](https://github.com/wxnlw/mybusiness-refactoring/issues/10) | #10 |
+
+## Первоначальные изменения
+
 | Изменение | Issue | Коммит | Результат |
 |---|---|---|---|
 | Числа в подборе наставника | [Магические константы](https://github.com/wxnlw/mybusiness-refactoring/issues/3) | [91a60f3](https://github.com/wxnlw/mybusiness-refactoring/commit/91a60f3dc4e775a37a79665a455596542ae61f2f) | Значения весов, порога длины слова и потолка совпадений именованы, формула сохранена |
