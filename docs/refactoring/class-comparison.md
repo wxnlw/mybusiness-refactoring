@@ -6,7 +6,7 @@
 
 ## 1. Сдача работы и загрузка файла
 
-Источники: `backend/app/accompaniment/models.py` и `backend/app/accompaniment/service.py`. Изменения: [длинный метод, исправление 1](https://github.com/wxnlw/mybusiness-refactoring/issues/1) и [дублирование, исправление 1](https://github.com/wxnlw/mybusiness-refactoring/issues/2).
+Источники: `backend/app/accompaniment/models.py` и `backend/app/accompaniment/service.py`. Изменения: [длинный метод, исправление 1](https://github.com/wxnlw/mybusiness-refactoring/issues/11) и [дублирование, исправление 1](https://github.com/wxnlw/mybusiness-refactoring/issues/12).
 
 ### До
 
@@ -113,7 +113,7 @@ classDiagram
 
 ## 2. Завершение фоновой диагностики
 
-Источники: `backend/app/diagnostic/models.py`, `backend/app/learning/models.py`, `backend/app/diagnostic/worker.py`. Изменение: [длинный метод, исправление 2](https://github.com/wxnlw/mybusiness-refactoring/issues/1).
+Источники: `backend/app/diagnostic/models.py`, `backend/app/learning/models.py`, `backend/app/diagnostic/worker.py`. Изменение: [длинный метод, исправление 2](https://github.com/wxnlw/mybusiness-refactoring/issues/11).
 
 ### До
 
