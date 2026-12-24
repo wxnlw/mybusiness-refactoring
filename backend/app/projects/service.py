@@ -56,20 +56,24 @@ def visible_query(actor: Actor):
     )
 
 
-async def as_output(db: AsyncSession, project: Project) -> ProjectOut:
+async def project_status(db: AsyncSession, project: Project) -> str:
     from app.applications.models import Application
 
-    status = "draft"
     if project.archived_at is not None:
-        status = "archived"
-    elif project.mentor_id is not None:
-        status = "accompaniment"
-    elif await db.scalar(
+        return "archived"
+    if project.mentor_id is not None:
+        return "accompaniment"
+    if await db.scalar(
         select(Application.id)
         .where(Application.project_id == project.id, Application.status == "pending")
         .limit(1)
     ):
-        status = "waiting_mentor"
+        return "waiting_mentor"
+    return "draft"
+
+
+async def as_output(db: AsyncSession, project: Project) -> ProjectOut:
+    status = await project_status(db, project)
     fields = {name: getattr(project, name) for name in QUESTIONNAIRE_FIELDS}
     return ProjectOut(
         **fields,
