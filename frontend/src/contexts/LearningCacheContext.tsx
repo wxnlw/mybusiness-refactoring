@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { errorMessage } from "../api/client"
 import { useApp } from "./AppContext"
+import { applyTrackProgress } from "../learning/cacheProgress"
 import {
   fetchLearningProgress,
   fetchDiagnostic,
@@ -12,7 +13,6 @@ import {
   type LearningStep,
   type Track,
   type TrackBundle,
-  type TrackStep,
 } from "../api/learning"
 
 type Resource<T> = { data: T | null, error: string | null }
@@ -209,22 +209,11 @@ export function LearningCacheProvider({ children }: { children: ReactNode }) {
           const update = next.tracks.find((item) => item.track_id === id)
           const bundle = resource.data
           if (!bundle || !update) return [id, resource]
-          function availability<T extends TrackStep>(step: T): T {
-            return {
-              ...step,
-              can_credit:
-                step.credit_source !== "earned" &&
-                (step.optional_by_diagnostic || step.id === update?.next_required_step_id),
-            }
-          }
           return [
             id,
             {
               ...resource,
-              data: {
-                track: { ...bundle.track, ...update, steps: bundle.track.steps.map(availability) },
-                lessons: bundle.lessons.map(availability),
-              },
+              data: applyTrackProgress(bundle, update),
             },
           ]
         }),
