@@ -29,10 +29,14 @@ class Mentor:
 class DB:
     def __init__(self, mentors):
         self.mentors = mentors
+        self.transaction_closed = False
 
     @asynccontextmanager
     async def begin(self):
-        yield
+        try:
+            yield
+        finally:
+            self.transaction_closed = True
 
     async def scalars(self, statement):
         return self.mentors
@@ -58,7 +62,13 @@ class RecommendationTests(unittest.IsolatedAsyncioTestCase):
         async def owned(*args, **kwargs):
             return project()
 
+        db = DB(mentors)
         ai = AI(answer)
+        async def complete(*args):
+            self.assertTrue(db.transaction_closed)
+            return answer
+
+        ai.complete.side_effect = complete
         with (
             patch.object(service, "get_owned", owned),
             patch.object(service, "update", lambda *args: None),
@@ -66,7 +76,7 @@ class RecommendationTests(unittest.IsolatedAsyncioTestCase):
             patch.object(service, "require_complete", lambda *args: None),
         ):
             result = await service.recommend(
-                None, None, SimpleNamespace(user_id=uuid4()), DB(mentors), ai
+                None, None, SimpleNamespace(user_id=uuid4()), db, ai
             )
         return result, ai
 
