@@ -105,20 +105,24 @@ async def detail(id: UUID, actor: Actor, db: AsyncSession):
     project = await db.get(Project, application.project_id)
     if project is None:
         raise missing()
-    if actor.role == "student":
-        allowed = project.user_id == actor.user_id
-    else:
-        own = await mentor_id(db, actor)
-        allowed = (
-            own is not None
-            and application.mentor_id == own
-            and (application.status == "pending" or project.mentor_id == own)
-        )
-    if not allowed:
+    if not await can_view_application(db, actor, application, project):
         raise missing()
     return ApplicationDetail(
         **ApplicationOut.model_validate(application).model_dump(),
         project=await as_output(db, project),
+    )
+
+
+async def can_view_application(
+    db: AsyncSession, actor: Actor, application: Application, project: Project
+) -> bool:
+    if actor.role == "student":
+        return project.user_id == actor.user_id
+    own = await mentor_id(db, actor)
+    return (
+        own is not None
+        and application.mentor_id == own
+        and (application.status == "pending" or project.mentor_id == own)
     )
 
 
