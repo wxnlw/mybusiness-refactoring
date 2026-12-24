@@ -13,9 +13,9 @@ import ArrowRightIcon from "../../assets/icons/arrow-right.svg?react"
 import buttonStyles from "../../styles/ButtonContent.module.css"
 import styles from "./TestResultsPage.module.css"
 import { audienceLabel } from "../../components/AudienceSelect/AudienceSelect"
+import { resultTrackCount, resultTrackPresentation } from "../../learning/resultPresentation"
 
-const icons = [LightbulbIcon, TerminalIcon, ChartUpIcon]
-const trackTitles = ["Проверка идеи", "Запуск MVP", "Первые продажи"]
+const resultIcons = { idea: LightbulbIcon, mvp: TerminalIcon, sales: ChartUpIcon }
 const volumeSlots = 5
 
 // Показывает результат той попытки, которая завершила проверку.
@@ -87,7 +87,7 @@ export default function TestResultsPage() {
       {results && tracks.error && !tracks.data && <ResourceError message={tracks.error} retry={tracks.reload} />}
       {loading && (
         <div className={styles.grid} role="status" aria-label="Загружаем результаты">
-          {icons.map((_, index) => (
+          {Array.from({ length: resultTrackCount }, (_, index) => (
             <div key={index} className={`${styles.card} ${styles.skeletonCard}`} aria-hidden="true">
               <div className={styles.skeletonIcon} />
               <div className={styles.skeletonLine} />
@@ -101,13 +101,14 @@ export default function TestResultsPage() {
         <div className={styles.grid}>
           {results.map((result, index) => {
             const track = tracks.data?.find((item) => item.id === result.track_id)
-            const Icon = icons[index] ?? LightbulbIcon
+            const presentation = resultTrackPresentation(index)
+            const Icon = resultIcons[presentation.icon]
             const recommended = volumeSlots - result.optional_exercises
             return (
               <div key={result.track_id} className={styles.card}>
                 <div className={styles.iconBox}><Icon className={styles.cardIcon} aria-hidden="true" /></div>
                 <div className={styles.cardBody}>
-                  <div className={styles.cardTitle}>{track?.title ?? trackTitles[index]}</div>
+                  <div className={styles.cardTitle}>{track?.title ?? presentation.title}</div>
                   <div className={styles.cardDesc}>{track?.description}</div>
                 </div>
                 <div className={styles.divider} />
