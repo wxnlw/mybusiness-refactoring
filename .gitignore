@@ -14,7 +14,10 @@ logs/
 node_modules/
 dist/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .DS_Store
 Thumbs.db
 /deploy/tls/
