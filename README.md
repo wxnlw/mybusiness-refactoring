@@ -21,6 +21,7 @@
 - [Диаграммы классов и схемы до и после](docs/refactoring/diagrams.md)
 - [Сравнение классов до и после с объяснением связей](docs/refactoring/class-comparison.md)
 - [Команды запуска и карта тестовых приёмов](docs/refactoring/testing.md)
+- [Отдельный запуск тестов десяти новых исправлений в VS Code](docs/refactoring/test-runs.md)
 
 ## Локальный запуск
 

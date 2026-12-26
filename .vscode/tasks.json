@@ -1,0 +1,105 @@
+{
+  "version": "2.0.0",
+  "presentation": {"reveal": "always", "panel": "dedicated", "clear": true},
+  "tasks": [
+    {
+      "label": "Тесты 1.4: план сопровождения",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "1.4"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 1.5: рекомендации наставников",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "1.5"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 1.6: оценка диагностики",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "1.6"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 1.7: обновление кэша уроков",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "1.7"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 1.8: описание ошибок API",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "1.8"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 2.3: общая сборка урока и трека",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "2.3"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 4.3: название и значок результата",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "4.3"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 8.3: правила повторных запросов",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "8.3"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 10.5: статус проекта",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "10.5"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты 10.6: доступ к заявке",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "10.6"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Тесты: все десять новых исправлений",
+      "type": "process",
+      "command": "python",
+      "args": ["scripts/run_refactoring_tests.py", "all"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": {"kind": "test", "isDefault": true},
+      "problemMatcher": []
+    }
+  ]
+}
