@@ -22,6 +22,8 @@ from app.projects.bootstrap import ProjectPrefill
 from app.projects.models import Project
 from app.projects.service import ensure_first_project
 
+REQUIRED_TRACKS = 3
+
 
 class LearningOutcome(BaseModel):
     can_create_project: bool
@@ -35,6 +37,11 @@ class Route:
     credits: set[str]
     diagnostic_credits: set[str]
     positions: dict[str, str]
+
+    def ready_to_finish(self) -> bool:
+        return len(self.tracks) == REQUIRED_TRACKS and not any(
+            self.next_required(track.id) for track in self.tracks
+        )
 
     def is_optional(self, step: Step) -> bool:
         return step.id in self.diagnostic_credits
@@ -151,17 +158,8 @@ async def get_learning_outcome(db: AsyncSession, user_id: UUID) -> LearningOutco
     )
 
 
-async def finish_if_ready(
-    db: AsyncSession, user_id: UUID, audience: Audience | None = None
-) -> None:
-    """Call with the learner row locked in the transaction that changes progress."""
-    audience = audience or await get_audience(db, user_id)
-    if await db.get(Completion, (user_id, audience)) is not None:
-        return
-    route = await get_route(db, user_id, audience)
-    if len(route.tracks) != 3 or any(route.next_required(track.id) for track in route.tracks):
-        return
-    finals = (
+async def load_final_results(db: AsyncSession, user_id: UUID, audience: Audience):
+    return (
         await db.execute(
             select(Attempt.prefill_status, Attempt.project_prefill)
             .join(Credit, Credit.attempt_id == Attempt.id)
@@ -171,12 +169,32 @@ async def finish_if_ready(
             .order_by(Track.position)
         )
     ).all()
-    if len(finals) != 3 or any(status not in {"succeeded", "failed"} for status, _ in finals):
-        return
+
+
+def merge_final_answers(finals) -> dict | None:
+    if len(finals) != REQUIRED_TRACKS or any(status not in {"succeeded", "failed"} for status, _ in finals):
+        return None
     # Later tracks can clarify the same business idea as it develops.
     fields: dict = {}
     for _, prefill in finals:
         fields.update(prefill or {})
+    return fields
+
+
+async def finish_if_ready(
+    db: AsyncSession, user_id: UUID, audience: Audience | None = None
+) -> None:
+    """Call with the learner row locked in the transaction that changes progress."""
+    audience = audience or await get_audience(db, user_id)
+    if await db.get(Completion, (user_id, audience)) is not None:
+        return
+    route = await get_route(db, user_id, audience)
+    if not route.ready_to_finish():
+        return
+    finals = await load_final_results(db, user_id, audience)
+    fields = merge_final_answers(finals)
+    if fields is None:
+        return
     project_prefill = ProjectPrefill.model_validate(fields)
     completion_id = uuid4()
     project_id = await ensure_first_project(

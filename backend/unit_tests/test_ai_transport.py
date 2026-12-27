@@ -76,3 +76,28 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(CheckUnavailable):
             await client.complete("instructions", "data", Result)
         self.assertEqual(completions.calls, 3)
+
+    async def test_schema_and_user_data_are_separate(self):
+        from unittest.mock import AsyncMock
+
+        client, completions = make_client([])
+        completions.create = AsyncMock(return_value=make_response('{"value":"ok"}'))
+        await client.complete("instructions", "raw input", Result)
+        request = completions.create.call_args.kwargs
+        system, user = request["messages"]
+        self.assertEqual(system["role"], "system")
+        self.assertIn(str(Result.model_json_schema()), system["content"])
+        self.assertEqual(user, {"role": "user", "content": "raw input"})
+        self.assertEqual(request["response_format"], {"type": "json_object"})
+
+    async def test_truncated_valid_json_is_retried(self):
+        client, stub = make_client([make_response('{"value":"early"}', "length"),
+                                    make_response('{"value":"final"}')])
+        self.assertEqual((await client.complete("instructions", "data", Result)).value, "final")
+        self.assertEqual(stub.calls, 2)
+
+    async def test_empty_or_wrong_schema_fails(self):
+        for content in ("", "{}", None):
+            client, _ = make_client([make_response(content)], retries=0)
+            with self.assertRaises(CheckUnavailable):
+                await client.complete("instructions", "data", Result)
