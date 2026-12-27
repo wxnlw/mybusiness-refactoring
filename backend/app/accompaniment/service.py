@@ -9,6 +9,8 @@ from app.accompaniment.models import (
     AccompanimentAttachment,
     AccompanimentPlan,
     AccompanimentTask,
+    RevisionCommentRequired,
+    StaleSubmission,
     TaskDraft,
     TaskSubmission,
 )
@@ -324,20 +326,13 @@ async def decide_submission(
     require_mutable(project)
     if actor.role != "teacher" or project.mentor_id is None:
         raise api_error(403, "FORBIDDEN", "Решение доступно только закреплённому наставнику")
-    if (
-        task.current_submission_id != submission.id
-        or task.status != "submitted"
-        or submission.status != "submitted"
-    ):
-        raise api_error(409, "STALE_SUBMISSION", "Эта сдача уже не является текущей")
-    if decision == "revision_requested" and not (comment or "").strip():
-        raise api_error(422, "COMMENT_REQUIRED", "При возврате нужен комментарий")
-    if decision == "accept":
-        task.status = submission.status = "accepted"
-        submission.decision_comment = comment.strip() if comment and comment.strip() else None
-    else:
-        task.status = submission.status = "revision_requested"
-        submission.decision_comment = comment.strip()
+    try:
+        submission.apply_decision(task, decision, comment)
+    except StaleSubmission as exc:
+        raise api_error(409, "STALE_SUBMISSION", "Эта сдача уже не является текущей") from exc
+    except RevisionCommentRequired as exc:
+        raise api_error(422, "COMMENT_REQUIRED", "При возврате нужен комментарий") from exc
+    if submission.status == "revision_requested":
         draft = await db.get(TaskDraft, task.id)
         if draft is None:
             draft = TaskDraft(

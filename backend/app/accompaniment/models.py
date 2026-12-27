@@ -112,6 +112,14 @@ class TaskDraft(Base):
         self.updated_at = now
 
 
+class StaleSubmission(Exception):
+    pass
+
+
+class RevisionCommentRequired(Exception):
+    pass
+
+
 class TaskSubmission(Base):
     __tablename__ = "accompaniment_submissions"
     __table_args__ = (
@@ -135,6 +143,24 @@ class TaskSubmission(Base):
     decision_comment: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    def apply_decision(
+        self, task: AccompanimentTask, decision: str, comment: str | None
+    ) -> None:
+        if (
+            task.current_submission_id != self.id
+            or task.status != "submitted"
+            or self.status != "submitted"
+        ):
+            raise StaleSubmission
+        if decision == "revision_requested" and not (comment or "").strip():
+            raise RevisionCommentRequired
+        if decision == "accept":
+            task.status = self.status = "accepted"
+            self.decision_comment = comment.strip() if comment and comment.strip() else None
+        else:
+            task.status = self.status = "revision_requested"
+            self.decision_comment = comment.strip()
 
 
 class ProjectMeeting(Base):
