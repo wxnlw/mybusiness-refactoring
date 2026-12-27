@@ -242,6 +242,21 @@ async def submission_out(
     )
 
 
+async def require_no_active_check(
+    db: AsyncSession, user_id: UUID, step_id: str, *, exclude_id: UUID | None = None
+) -> None:
+    query = select(Attempt.id).where(
+        Attempt.user_id == user_id,
+        Attempt.step_id == step_id,
+        Attempt.status == "checking",
+        Attempt.check_deadline > utcnow(),
+    )
+    if exclude_id is not None:
+        query = query.where(Attempt.id != exclude_id)
+    if await db.scalar(query.limit(1)) is not None:
+        raise conflict("CHECK_IN_PROGRESS", "Проверка уже выполняется")
+
+
 async def start_submission(
     db: AsyncSession,
     user_id: UUID,
@@ -266,18 +281,7 @@ async def start_submission(
 
     await require_available(db, user_id, step)
     validate_answer(step.type, step.options, data.answer)
-    running = await db.scalar(
-        select(Attempt.id)
-        .where(
-            Attempt.user_id == user_id,
-            Attempt.step_id == step_id,
-            Attempt.status == "checking",
-            Attempt.check_deadline > utcnow(),
-        )
-        .limit(1)
-    )
-    if running is not None:
-        raise conflict("CHECK_IN_PROGRESS", "Проверка уже выполняется")
+    await require_no_active_check(db, user_id, step_id)
     number = await db.scalar(
         select(func.max(Attempt.number)).where(
             Attempt.user_id == user_id,
@@ -337,23 +341,8 @@ async def submit(
             return await submission_out(db, user_id, attempt, step)
         if not extracting:
             await require_available(db, user_id, step)
-            other_check = (
-                await db.scalar(
-                    select(Attempt.id)
-                    .where(
-                        Attempt.user_id == user_id,
-                        Attempt.step_id == step.id,
-                        Attempt.id != attempt.id,
-                        Attempt.status == "checking",
-                        Attempt.check_deadline > utcnow(),
-                    )
-                    .limit(1)
-                )
-                if attempt.id is not None
-                else None
-            )
-            if other_check is not None:
-                raise conflict("CHECK_IN_PROGRESS", "Проверка уже выполняется")
+            if attempt.id is not None:
+                await require_no_active_check(db, user_id, step.id, exclude_id=attempt.id)
             attempt.status = "checking"
         attempt.check_id, attempt.check_deadline = claim_check(attempt.check_deadline)
         await db.flush()
