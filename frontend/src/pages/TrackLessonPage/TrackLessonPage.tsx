@@ -29,6 +29,7 @@ import AlertCircleIcon from "../../assets/icons/alert-circle.svg?react"
 import LightbulbIcon from "../../assets/icons/lightbulb.svg?react"
 import LockIcon from "../../assets/icons/lock.svg?react"
 import LessonAnswerFields from "./LessonAnswerFields"
+import { PendingAnswer } from "./pendingAnswer"
 import LessonMaterial from "./LessonMaterial"
 import buttonStyles from "../../styles/ButtonContent.module.css"
 import styles from "./TrackLessonPage.module.css"
@@ -262,17 +263,9 @@ function LessonCard({ step, advance, onReplay }: {
     if ((!step.can_credit && !retaking) || !hasAnswer || busy) return
     setBusy(true)
     setCheckError("")
-    const storageKey = `learning-request:${session.profile?.id}:${step.id}`
-    const serialized = JSON.stringify(answer)
-    const existing = sessionStorage.getItem(storageKey)
-    const requestId =
-      existing && serialized === sessionStorage.getItem(`${storageKey}:answer`)
-        ? existing
-        : `${step.id}:${createRequestId()}`
-    sessionStorage.setItem(storageKey, requestId)
-    sessionStorage.setItem(`${storageKey}:answer`, serialized)
+    const request = PendingAnswer.begin(sessionStorage, session.profile?.id, step.id, answer, createRequestId)
     try {
-      const { attempt, progress } = await submitLearningAnswer(step.id, answer, requestId, Date.now())
+      const { attempt, progress } = await submitLearningAnswer(step.id, answer, request.id, Date.now())
       autosave.cancel()
       updateStep({
         ...step,
@@ -283,8 +276,7 @@ function LessonCard({ step, advance, onReplay }: {
       })
       updateProgress(progress)
       if (step.credited || attempt.accepted) setRetaking(false)
-      sessionStorage.removeItem(storageKey)
-      sessionStorage.removeItem(`${storageKey}:answer`)
+      request.clear()
     } catch (error) {
       setCheckError(errorMessage(error, "Не удалось проверить ответ. Попробуйте ещё раз"))
     } finally {
